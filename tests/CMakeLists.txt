@@ -523,6 +523,23 @@ add_test(NAME cd_core COMMAND cd_core_tests)
 
 ni_cargo_test(cd_core_rs cd-core cd-capi)
 
+# ------------------------------------------------------------ NI Loudness Meter
+
+# THE ENGINE'S OWN CLAIMS, which are cargo's: the K-weighting against the
+# Recommendation's coefficients and at every rate, the true peak between the
+# samples, the gates, EBU Tech 3341's and 3342's conformance cases
+# synthesised from their definitions, and a counting allocator over everything
+# the audio thread calls. The C ABI from C, against the header cbindgen
+# writes (lm-capi/build.rs) and the real archive.
+add_executable(lm_core_tests ${CMAKE_SOURCE_DIR}/engines/loudness-meter/tests/test_core.c)
+target_link_libraries(lm_core_tests PRIVATE lm_engine)
+if (NOT WIN32)
+    target_link_libraries(lm_core_tests PRIVATE m)
+endif()
+add_test(NAME lm_core COMMAND lm_core_tests)
+
+ni_cargo_test(lm_core_rs lm-core lm-capi)
+
 # The handoff's seam, holding a real bus writer the way NI Listen-In does.
 # The shell_handoff_* symbols ride in libbus_capi.a, so that is what it links.
 add_executable(shell_handoff shell_handoff.c)
@@ -924,6 +941,9 @@ ni_test_tiers(
     PRODUCT chord-detector
         PROGRAMS cd_core_tests
         QUICK cd_core_rs cd_core
+    PRODUCT loudness-meter
+        PROGRAMS lm_core_tests
+        QUICK lm_core_rs lm_core
     PRODUCT bit-crusher
         PROGRAMS bc_core_tests bc_render_ab
         QUICK bc_core_rs bc_core

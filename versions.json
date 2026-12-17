@@ -18,6 +18,7 @@
   "high-shelf": "v2026.10.18.1",
   "tilt": "v2026.10.18.1",
   "all-pass": "v2026.10.18.1",
+  "loudness-meter": "v2026.12.17.1",
 
   "__audio-bus": "The house transport, not a plugin -- it has crates and no bundle. It is versioned here anyway because it is a thing that SHIPS INSIDE two products, and a crate whose version nothing checks is a crate that will disagree with itself.",
   "audio-bus": "v2026.10.10.1",

@@ -108,6 +108,7 @@ JetBrains Mono declaring none.
 | `NIHighShelf.vst3` | embedded whole, as TrueType, in the plugin binary (the native kit's `plugins/_shared/ui/fonts`) | `Contents/Resources/OFL.txt` |
 | `NITilt.vst3` | embedded whole, as TrueType, in the plugin binary (the native kit's `plugins/_shared/ui/fonts`) | `Contents/Resources/OFL.txt` |
 | `NIAllPass.vst3` | embedded whole, as TrueType, in the plugin binary (the native kit's `plugins/_shared/ui/fonts`) | `Contents/Resources/OFL.txt` |
+| `NILoudnessMeter.vst3` | embedded whole, as TrueType, in the plugin binary (the native kit's `plugins/_shared/ui/fonts`) | `Contents/Resources/OFL.txt` |
 | the Move web editors (module tarballs) | inlined into `assets/style.css` as WOFF, subset (`web/kit/src/fonts`) | `fonts/OFL.txt` beside `web_ui.html` |
 
 **The OFL requires its text to travel with the font**, so `OFL.txt` sits
@@ -158,6 +159,7 @@ first is NI Chord-Detector. The OFL is permissive and GPL-compatible.
 | `bus-core`, `bus-capi` | `engines/audio-bus` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `sc-core`, `sc-capi`, `sc-move`, `sc-web` | `engines/side-chain` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `cd-core`, `cd-capi` | `engines/chord-detector` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
+| `lm-core`, `lm-capi` | `engines/loudness-meter` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `bc-core`, `bc-capi`, `bc-move` | `engines/bit-crusher` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `vz-core`, `vz-capi`, `vz-move` | `engines/vocalize` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `fd-core`, `fd-capi`, `fd-move` | `engines/filter-designer` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
