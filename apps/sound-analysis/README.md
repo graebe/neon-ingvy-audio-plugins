@@ -4,7 +4,7 @@ tagline: A window of its own beside Live — spectrograms of any number of track
 order: 1
 platforms: [macOS]
 engine: engines/sound-analysis
-crates: [sa-core, sa-capi, ni-loudness, ni-spectro, bus-core]
+crates: [sa-core, sa-capi, sa-cli, ni-loudness, ni-spectro, bus-core]
 tests: [ni_ui_tests_sound_analysis_unit, ni_ui_tests_sound_analysis_snapshots, sound_analysis_smoke, sound_analysis_smoke_demo]
 ---
 
@@ -168,6 +168,160 @@ above 0 dBTP);
 **Does the mix hold in mono?** Tick the Main track's Listen-In. A **Phase**
 warning (correlation below −0.3 for a second) or a **Mono compatibility**
 warning (the mono sum 3 LU quieter) points at the moment to listen to in mono.
+
+## From the command line
+
+The same engine without the window: `ni-sound-analysis`. It is for a quick
+look from a terminal, and for scripts — a check that fails when a bounce
+clips, a loop over takes. Build it once:
+
+```sh
+cargo build -p sa-cli --release          # target/release/ni-sound-analysis
+cmake --build build --target ni_sound_analysis_cli   # or: a copy in build/out
+```
+
+**Name a bus by its number or its label.** `3`, `Vocals`, `vocals` and `voc`
+all name the Listen-In called *Vocals* on bus 3: case does not matter, and a
+unique beginning is enough. Two buses both starting with `voc` is an error
+that names them both — the program never guesses.
+
+### What is there
+
+```text
+$ ni-sound-analysis buses
+slot  state      rate  label
+   1  live   48.0 kHz  Kick
+   2  live   48.0 kHz  Bass
+   3  live   48.0 kHz  Vocals
+```
+
+`ni-sound-analysis targets` lists the loudness targets, numbered; `--target`
+takes the number or the name (`--target spotify`).
+
+### Measure, then report
+
+`analyse` listens for a number of seconds *of audio* — play the song while it
+runs — and then prints every reading, every problem with what fired and why,
+and the pairs that mask each other:
+
+```text
+$ ni-sound-analysis analyse kick bass --seconds 4 --target spotify
+NI Sound Analysis v2026.12.17.1 -- 4.0 s asked for, 0:04.1 on the session clock
+Target Spotify (-14.0 LUFS, ±1.0 LU, -1.0 dBTP); ceiling -1.0 dBTP
+
+slot  label               M      S      I   LRA  TPmax   PLR   PSR   corr     DC  mono  verdict
+   1  Kick            -19.8  -19.0  -18.9   0.0   -4.9  14.1  14.1  +1.00    -50  -3.0  not yet
+   2  Bass            -11.5  -11.5  -11.5   0.0   -8.1   3.4   3.4  +1.00   -336  -3.0  not yet
+
+Problems (3):
+  warning   DC offset on Kick, 0:00.0 (still open). The mean sits at -50.0 dBFS, above -60 dBFS over a second: a DC offset eats headroom.
+  info      Resonance on Bass, 0:00.1 (still open). A band around 140–145 Hz stands 43.7 dB above its neighbours (limit 12 dB) for 2 s: a ringing resonance.
+  info      Low-end excess on Bass, 0:00.1 (still open). Energy below 120 Hz is 12.9 dB over a pink balance (limit 6 dB) for 3 s.
+
+0 critical, 1 warning, 2 info -> exit 1
+```
+
+The columns are the loudness panel's: **M**, **S**, **I** (LUFS), **LRA**
+(LU), **TPmax** (dBTP), **PLR**, **PSR**, **corr**, **DC** (the larger side,
+dBFS) and **mono** (the mono drop, LU). A dash is a reading that does not
+exist yet; the integrated **verdict** comes after 10 s. `--json` prints the
+same report as one JSON document, a missing reading as `null`.
+
+**The exit code is for scripts:**
+
+| Code | Means |
+|---|---|
+| 0 | measured, and nothing of **warning** severity or worse |
+| 1 | at least one **warning** or **critical** problem (info never fails) |
+| 2 | it could not measure as asked: a usage error, a bus that does not exist |
+
+```sh
+ni-sound-analysis analyse Main --seconds 30 --target spotify --json > report.json || echo "check report.json"
+```
+
+### Watch live
+
+`watch` shows the readings while the music plays, and each problem as it
+opens and closes. On a terminal the table redraws in place; piped into a file
+it writes plain lines; `--ndjson` writes one JSON object per line (`reading`,
+`problem`, and a `summary` last) for another program to follow. **Ctrl-C**
+ends it with the same summary `analyse` prints; `--seconds` ends it by
+itself.
+
+```text
+$ ni-sound-analysis watch kick vocals --seconds 2 --interval 1 | cat
+0:00.3 opened warning  True-peak over on Vocals, 0:00.2 (still open). True peak reached -0.2 dBTP, above the -1.0 dBTP ceiling: a lossy encoder may clip it (critical above 0.0 dBTP).
+0:00.4 opened critical Clipping on Vocals, 0:00.3 (still open). 3 or more samples in a row at full scale (|x| ≥ 0.999): the signal is clipped.
+0:01.0  1 Kick           M -18.1 S — I -18.9 LRA — TPmax -4.9 corr +1.00 not yet
+0:01.0  3 Vocals         M 0.9 S — I -0.1 LRA — TPmax 0.1 corr +1.00 not yet
+```
+
+`--ceiling` (−3.0 to −0.1 dBTP) and `--target` work for both commands.
+
+## With an AI assistant (MCP)
+
+`ni-sound-analysis mcp` speaks the [Model Context
+Protocol](https://modelcontextprotocol.io) on its input and output, so an
+assistant such as Claude can listen along: *"Is anything clipping?"*, *"Is
+the kick masking the bass?"*, *"How far is the mix from Spotify's target?"*.
+It reads the buses read-only, as the app does.
+
+**Register it once.** In Claude Code:
+
+```sh
+claude mcp add ni-sound-analysis -- /path/to/ni-sound-analysis mcp
+```
+
+In Claude Desktop, add it to `claude_desktop_config.json` (Settings ›
+Developer › Edit Config) and restart:
+
+```json
+{
+  "mcpServers": {
+    "ni-sound-analysis": {
+      "command": "/path/to/ni-sound-analysis",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+**What the assistant can do.** The server keeps one measurement for as long as
+it runs:
+
+| Tool | What it does |
+|---|---|
+| `list_buses` | every bus: slot, live or idle, rate, label |
+| `list_targets` | the loudness targets |
+| `watch` | listen to these buses from now on (by slot or label), optionally with a target and a ceiling; starts the measurement fresh |
+| `readings` | every watched bus's latest readings, as in the loudness panel |
+| `problems` | every problem so far, explained as in the app; `since_id` for only the new ones |
+| `spectrum` | a bus's last second in 31 third-octave bands, the loudest, the centre of energy and the low end against a pink balance |
+| `analyse` | a one-shot report over up to 120 s, like the command line's, on its own measurement |
+| `reset` | start the watched measurement over |
+
+A tool that cannot do what was asked — no such bus, nothing watched yet —
+says so in a sentence the assistant can act on.
+
+**What it looks like on the wire**, driven by hand (each request one line;
+the replies shortened):
+
+```text
+→ {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"by-hand","version":"1"}}}
+← {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"NI Sound Analysis","version":"v2026.12.17.1",…},"instructions":"NI Sound Analysis listens to the audio buses …"}}
+→ {"jsonrpc":"2.0","method":"notifications/initialized"}
+→ {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"watch","arguments":{"buses":["vocals","bass"],"target":"spotify"}}}
+← … {"watching":[{"slot":3,"label":"Vocals","exists":true,"live":true},{"slot":2,"label":"Bass",…}],"target":{"name":"Spotify","loudness_lufs":-14.0,…},"ceiling_dbtp":-1.0}
+→ {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"problems","arguments":{}}}
+← … {"counts":{"critical":3,"warning":0,"info":3},"last_id":6,"problems":[{"id":2,"kind":"clipping","severity":"critical","slot":3,"label":"Vocals","start_s":0.0,"end_s":0.9,"value_text":"32 smp","explanation":"Clipping on Vocals, 0:00.0 to 0:00.9. 3 or more samples in a row at full scale (|x| ≥ 0.999): the signal is clipped.",…},…]}
+→ {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"spectrum","arguments":{"bus":"bass"}}}
+← … {"summary":"Slot 2 (Bass), last 1.0 s: loudest around 63 Hz (-14.5 dB), 80 Hz (-17.2 dB), 160 Hz (-28.3 dB); centre of energy 76 Hz; the low end is +12.9 dB over a pink balance, past the rule's +6.","thirds":[…],…}
+→ {"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"watch","arguments":{"buses":["piano"]}}}
+← {"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"no bus is labelled \"piano\"; the labels are \"Kick\", \"Bass\", \"Vocals\""}],"isError":true}}
+```
+
+The server ends when its input closes. Why it is built this way is
+[ADR 0010](../../docs/adr/0010-sound-analysis-cli-mcp.md).
 
 ## How it is built
 

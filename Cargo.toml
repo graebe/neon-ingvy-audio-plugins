@@ -75,6 +75,7 @@ members = [
     # it listens to Live's buses from outside the host.
     "engines/sound-analysis/crates/sa-core",  # the worker, the analysis, the detectors
     "engines/sound-analysis/crates/sa-capi",  # the C ABI -> the app
+    "engines/sound-analysis/crates/sa-cli",   # ni-sound-analysis: the command line and the MCP server
     # NI Filter Designer: one core, two wrappers, the Side-Chain's shape.
     "engines/filter-designer/crates/fd-core",  # the DSP
     "engines/filter-designer/crates/fd-capi",  # the C ABI -> the plugin
@@ -163,8 +164,8 @@ wmidi = { version = "4.0.11", default-features = false }
 # Gate's JSON formats.
 lexical-core = { version = "1.0.6", default-features = false }
 arrayvec = { version = "0.7.8", default-features = false }
-serde = { version = "1.0.229", default-features = false }
-serde_json = { version = "1.0.151", default-features = false }
+serde = { version = "1.0.230", default-features = false }
+serde_json = { version = "1.0.157", default-features = false }
 # A seeded generator: the Trance Gate's randomiser and the tests' noise.
 fastrand = { version = "2.5.0", default-features = false }
 # Property tests: generated cases, shrunk to the smallest that fails. A
@@ -186,6 +187,15 @@ assert_no_alloc = { version = "1.1.2", default-features = false }
 # appears: it runs on the build machine and ships in nothing. Without its
 # default feature, which is the command line's argument parser.
 cbindgen = { version = "0.29.4", default-features = false }
+# NI Sound Analysis's command line (sa-cli, docs/adr/0010), and only it: the
+# arguments, parsed from a derive; Ctrl-C, ending a watch with its summary;
+# the Model Context Protocol, the official SDK; and the async runtime that
+# SDK serves stdio on. A program on the user's machine, never linked into a
+# plugin, the app or a Move module.
+clap = { version = "4.6.10", default-features = false }
+ctrlc = { version = "3.5.4", default-features = false }
+rmcp = { version = "3.16.0", default-features = false }
+tokio = { version = "1.54.2", default-features = false }
 
 # THE AUDIO CALLBACK MUST NOT UNWIND.
 #

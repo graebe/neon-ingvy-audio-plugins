@@ -74,3 +74,24 @@ if (APPLE)
         COMMENT "NI Sound Analysis.app: notices, signature, build/out"
         VERBATIM)
 endif()
+
+# THE COMMAND LINE AND THE MCP SERVER (docs/adr/0010): `ni-sound-analysis`,
+# the sa-cli crate, a Rust program on sa-core with no C ABI and no JUCE.
+#
+#   cmake --build build --target ni_sound_analysis_cli
+#
+# A custom target outside `all`, as the Schwung modules are: an independent
+# artefact, built only when asked, and the app does not wait for it. Cargo
+# builds it (release, --locked, in a target directory of its own so it never
+# invalidates Corrosion's), and a copy lands in build/out.
+add_custom_target(ni_sound_analysis_cli
+    COMMAND ${RUST_ENV} ${RUST_CARGO} build --release --locked -p sa-cli
+            --manifest-path ${CMAKE_SOURCE_DIR}/Cargo.toml
+            --target-dir ${CMAKE_BINARY_DIR}/cargo-cli
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/out
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_BINARY_DIR}/cargo-cli/release/ni-sound-analysis ${CMAKE_BINARY_DIR}/out/
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    COMMENT "ni-sound-analysis: the command line and MCP server -> build/out"
+    USES_TERMINAL
+    VERBATIM)

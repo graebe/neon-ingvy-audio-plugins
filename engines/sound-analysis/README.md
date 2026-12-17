@@ -13,11 +13,15 @@ GPL-3.0-or-later, © 2026 Torben Gräber. The measurement is
 [rtrb](https://crates.io/crates/rtrb) and
 [triple_buffer](https://crates.io/crates/triple_buffer)
 ([ADR 0003](../../docs/adr/0003-established-rust-crates.md)). The feature
-blocks and the detectors are this engine's own.
+blocks and the detectors are this engine's own. The command line adds
+[clap](https://crates.io/crates/clap), [ctrlc](https://crates.io/crates/ctrlc),
+the official MCP SDK [rmcp](https://crates.io/crates/rmcp) and
+[tokio](https://crates.io/crates/tokio), for that one program only.
 
 ```
-cargo test -p sa-core -p sa-capi --release    # every rule, the engine over real buses, the C ABI
-cargo llvm-cov -p sa-core -p sa-capi --summary-only
+cargo test -p sa-core -p sa-capi -p sa-cli --release  # every rule, the engine over real buses, the C ABI, the CLI and MCP server
+cargo llvm-cov -p sa-core -p sa-capi -p sa-cli --summary-only
+cargo build -p sa-cli --release                # target/release/ni-sound-analysis
 ctest --test-dir build-dev -R "^sa_core"       # the same, and the header from C
 ```
 
@@ -39,6 +43,11 @@ ADR 0009 moved their cores unchanged.
 | `sa-core/src/engine.rs` | the worker's `Core` (every channel, pair and ring end it writes) and the message thread's `Engine` (the other ends, and the commands) |
 | `sa-core/src/worker.rs` | the thread: one `Core::tick` every 10 ms |
 | `crates/sa-capi` | the C ABI; the `sa_capi.h` its `build.rs` generates is the contract |
+| `crates/sa-cli` | `ni-sound-analysis`: the command line and the MCP server, on `sa-core` directly ([ADR 0010](../../docs/adr/0010-sound-analysis-cli-mcp.md)) |
+| `sa-cli/src/session.rs` | one engine and what it delivered: rings drained every 50 ms, problems by id, the last second of columns; "N seconds" counted in the stream's own seconds |
+| `sa-cli/src/report.rs`, `words.rs` | the report and its exit code; the app's words for every problem (`Format.cpp`, ported) |
+| `sa-cli/src/mcp.rs` | the MCP tools, on rmcp over stdio, around one long-lived session |
+| `sa-cli/tests` | the built binary end to end over real buses: `analyse`, `watch --ndjson`, and the MCP protocol spoken over its stdin and stdout |
 | `tests/test_core.c` | that header from C, linked to the real archive |
 
 ## The threads, and what each may call

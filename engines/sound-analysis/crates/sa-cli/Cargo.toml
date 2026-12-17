@@ -1,0 +1,44 @@
+[package]
+name = "sa-cli"
+version = "2026.12.17+1"
+edition = "2021"
+authors = ["Torben Gräber"]
+license = "GPL-3.0-or-later"
+description = "ni-sound-analysis: NI Sound Analysis on the command line, and as an MCP server"
+publish.workspace = true
+
+# One program, two faces (docs/adr/0010): a command line for people and
+# scripts, and `ni-sound-analysis mcp`, a Model Context Protocol server for
+# an AI assistant. Both on sa-core directly, in Rust; the C ABI is the app's.
+[[bin]]
+name = "ni-sound-analysis"
+path = "src/main.rs"
+
+[dependencies]
+# The engine, and the two shared crates whose tables it is judged by: the
+# targets (ni-loudness) and the spectrogram's byte scale (ni-spectro).
+sa-core = { path = "../sa-core" }
+ni-loudness = { path = "../../../shared/crates/ni-loudness" }
+ni-spectro = { path = "../../../shared/crates/ni-spectro" }
+# The arguments, declared as types. std, and the help, usage, error context
+# and "did you mean" a person needs; no colour, which pulls a terminal stack
+# in for nothing a plain help text lacks.
+clap = { workspace = true, features = ["std", "derive", "help", "usage", "error-context", "suggestions"] }
+# Ctrl-C ends a watch cleanly, with its summary. SIGINT only.
+ctrlc = { workspace = true }
+# Every report and every MCP payload is JSON. `std` for the writers to
+# stdout; `derive` for the report's types.
+serde = { workspace = true, features = ["std", "derive"] }
+serde_json = { workspace = true, features = ["std"] }
+# The MCP server: the server role, its #[tool] macros (the tools' JSON
+# schemas come from their parameter types), and stdio. Without the defaults'
+# chrono, base64 and skill digests, which no tool here uses.
+rmcp = { workspace = true, features = ["server", "macros", "transport-io"] }
+# The runtime rmcp serves on: one thread, and its blocking pool for the
+# one-shot analysis, which waits on the real clock.
+tokio = { workspace = true, features = ["rt"] }
+
+[dev-dependencies]
+# The tests claim real buses and publish into them, as NI Listen-In does,
+# then run the built binary against them.
+bus-core = { path = "../../../audio-bus/crates/bus-core" }

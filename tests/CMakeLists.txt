@@ -550,7 +550,10 @@ ni_cargo_test(lm_core_rs lm-capi)
 # synthetic signals with known answers, the event lifecycle, the engine end to
 # end over real buses in-process (a sender that quits and returns, a new
 # sample rate, lost frames), the C ABI with its worker thread, and the
-# worker's steady state under the allocation guard. The C ABI from C, against
+# worker's steady state under the allocation guard; and ni-sound-analysis,
+# the command line and MCP server (sa-cli), its built binary run end to end
+# over real buses -- analyse, watch --ndjson, and the MCP protocol spoken over
+# its stdin and stdout. The C ABI from C, against
 # the header cbindgen writes (sa-capi/build.rs) and the real archive.
 add_executable(sa_core_tests ${CMAKE_SOURCE_DIR}/engines/sound-analysis/tests/test_core.c)
 target_link_libraries(sa_core_tests PRIVATE sa_engine)
@@ -559,7 +562,7 @@ if (NOT WIN32)
 endif()
 add_test(NAME sa_core COMMAND sa_core_tests)
 
-ni_cargo_test(sa_core_rs sa-core sa-capi)
+ni_cargo_test(sa_core_rs sa-core sa-capi sa-cli)
 
 # Both claim buses: each on a namespace of its own (see EACH CARGO SUITE ON
 # BUSES OF ITS OWN, below).

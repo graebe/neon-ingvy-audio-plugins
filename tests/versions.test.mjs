@@ -152,7 +152,7 @@ const PRODUCTS = {
    * (ni_juce_version), so what is checked is that it asks for its own. */
   'sound-analysis': {
     app: { cmake: 'apps/sound-analysis/CMakeLists.txt', name: 'NI Sound Analysis' },
-    crates: ['sa-core', 'sa-capi'].map(
+    crates: ['sa-core', 'sa-capi', 'sa-cli'].map(
       (c) => `engines/sound-analysis/crates/${c}/Cargo.toml`),
   },
 };
