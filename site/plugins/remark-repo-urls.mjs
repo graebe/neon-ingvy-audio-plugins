@@ -37,6 +37,8 @@ const ROUTES = new Map([
   ['engines/shared/crates/music-core/README.md', 'music-core/'],
   ['plugins/chord-detector/README.md', 'plugins/chord-detector/'],
   ['plugins/chord-detector/docs/live.md', 'plugins/chord-detector/#live'],
+  ['plugins/loudness-meter/README.md', 'plugins/loudness-meter/'],
+  ['plugins/loudness-meter/docs/live.md', 'plugins/loudness-meter/#live'],
   ['plugins/bit-crusher/README.md', 'plugins/bit-crusher/'],
   ['plugins/bit-crusher/docs/live.md', 'plugins/bit-crusher/#live'],
   ['plugins/bit-crusher/docs/schwung.md', 'plugins/bit-crusher/#schwung'],

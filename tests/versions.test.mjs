@@ -88,6 +88,11 @@ const PRODUCTS = {
     crates: ['cd-core', 'cd-capi'].map(
       (c) => `engines/chord-detector/crates/${c}/Cargo.toml`),
   },
+  'loudness-meter': {
+    juce: { cmake: 'plugins/loudness-meter/CMakeLists.txt', bundle: 'NILoudnessMeter' },
+    crates: ['lm-core', 'lm-capi'].map(
+      (c) => `engines/loudness-meter/crates/${c}/Cargo.toml`),
+  },
   /* The directory is `modules/bit-crusher`, the module ID `ni-bit-crusher`. */
   'bit-crusher': {
     juce: { cmake: 'plugins/bit-crusher/CMakeLists.txt', bundle: 'NIBitCrusher' },

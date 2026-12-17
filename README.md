@@ -25,6 +25,7 @@ GPL-3.0-or-later.
 | [NI High Shelf](plugins/high-shelf/README.md) | VST3 · a Schwung module for the Move | `engines/single-filter` |
 | [NI Tilt](plugins/tilt/README.md) | VST3 · a Schwung module for the Move | `engines/single-filter` |
 | [NI All Pass](plugins/all-pass/README.md) | VST3 · a Schwung module for the Move | `engines/single-filter` |
+| [NI Loudness Meter](plugins/loudness-meter/README.md) | VST3 | `engines/loudness-meter` |
 
 ## How it is put together
 
@@ -237,6 +238,7 @@ Each product's manual lives with it, and this site renders those same files:
 | [NI High Shelf](plugins/high-shelf/README.md) | one high shelf, NI Filter Designer's own — [in Live](plugins/high-shelf/docs/live.md), [on the Move](plugins/high-shelf/docs/schwung.md) |
 | [NI Tilt](plugins/tilt/README.md) | one tilt filter, NI Filter Designer's own — [in Live](plugins/tilt/docs/live.md), [on the Move](plugins/tilt/docs/schwung.md) |
 | [NI All Pass](plugins/all-pass/README.md) | one all-pass filter, NI Filter Designer's own — [in Live](plugins/all-pass/docs/live.md), [on the Move](plugins/all-pass/docs/schwung.md) |
+| [NI Loudness Meter](plugins/loudness-meter/README.md) | LUFS, loudness range and true peak against eighteen delivery targets — [in Live](plugins/loudness-meter/docs/live.md) |
 
 What changed in each release, per product, is in [CHANGELOG.md](CHANGELOG.md).
 

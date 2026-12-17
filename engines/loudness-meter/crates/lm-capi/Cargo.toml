@@ -1,0 +1,35 @@
+[package]
+name = "lm-capi"
+version = "2026.12.17+1"
+edition = "2021"
+authors = ["Torben Gräber"]
+license = "GPL-3.0-or-later"
+description = "The lm_* C ABI over the NI Loudness Meter engine"
+publish.workspace = true
+
+[lib]
+name = "lm_capi"
+# staticlib for the plugin to link (one archive per plugin); rlib so its own
+# tests reach this surface without a second copy of the Rust runtime.
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+lm-core = { path = "../lm-core" }
+# The engine's way in and out: commands through rtrb, frames through
+# triple_buffer, both wrapped once for every product.
+shell-core = { path = "../../../shell/crates/shell-core" }
+# The C side of every engine's entry points: strings, handles, the host's rate.
+ni-dsp = { path = "../../../shared/crates/ni-dsp" }
+# The parameter table's shape and its C side (NiParamInfo).
+ni-params = { path = "../../../shared/crates/ni-params" }
+# The history's hops, audio thread to message thread: a wait-free SPSC ring.
+rtrb = { workspace = true }
+
+[build-dependencies]
+# The header, written from the Rust it declares (build.rs, through
+# engines/shared/cbindgen/capi_header.rs).
+cbindgen = { workspace = true }
+
+[dev-dependencies]
+# The no-allocation guard tests/no_alloc.rs installs.
+assert_no_alloc = { workspace = true, features = ["warn_debug", "warn_release"] }

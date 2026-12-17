@@ -1,0 +1,22 @@
+[package]
+name = "lm-core"
+version = "2026.12.17+1"
+edition = "2021"
+authors = ["Torben Gräber"]
+license = "GPL-3.0-or-later"
+description = "NI Loudness Meter engine: ITU-R BS.1770 / EBU R128 loudness, range and true peak"
+publish.workspace = true
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+# The shape of a parameter table, shared with every product's shell.
+ni-params = { path = "../../../shared/crates/ni-params" }
+
+[dev-dependencies]
+# The no-allocation guard tests/no_alloc.rs installs.
+assert_no_alloc = { workspace = true, features = ["warn_debug", "warn_release"] }
+# Arbitrary block sizes and levels: the measurement must not depend on how a
+# host cuts its blocks.
+proptest = { workspace = true, features = ["std"] }

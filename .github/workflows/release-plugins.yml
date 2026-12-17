@@ -68,6 +68,7 @@ on:
       - 'high-shelf-v*'
       - 'tilt-v*'
       - 'all-pass-v*'
+      - 'loudness-meter-v*'
 
 permissions:
   contents: write

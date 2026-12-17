@@ -65,6 +65,10 @@ members = [
     "engines/vocalize/crates/vz-core",        # the DSP
     "engines/vocalize/crates/vz-capi",        # the C ABI -> the plugin
     "engines/vocalize/crates/vz-move",        # the Schwung vtable -> the module
+    # NI Loudness Meter: one core, one wrapper. Live-only: the Move has no
+    # screen to read a loudness history on (plugins/loudness-meter/README.md).
+    "engines/loudness-meter/crates/lm-core",  # BS.1770 / R128 measurement
+    "engines/loudness-meter/crates/lm-capi",  # the C ABI -> the plugin
     # NI Filter Designer: one core, two wrappers, the Side-Chain's shape.
     "engines/filter-designer/crates/fd-core",  # the DSP
     "engines/filter-designer/crates/fd-capi",  # the C ABI -> the plugin

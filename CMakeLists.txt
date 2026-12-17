@@ -68,6 +68,7 @@ ni_add_rust_engine(bc_engine CRATE bc-capi LIB bc_capi)
 ni_add_rust_engine(vz_engine CRATE vz-capi LIB vz_capi)
 ni_add_rust_engine(fd_engine CRATE fd-capi LIB fd_capi)
 ni_add_rust_engine(sf_engine CRATE sf-capi LIB sf_capi)
+ni_add_rust_engine(lm_engine CRATE lm-capi LIB lm_capi)
 # The shell plumbing (command queue, snapshot, handoff) belongs to no product:
 # its C ABI rides inside every product's archive, so it is headers here,
 # written by the bus engine's cargo run (bus-capi carries the handoff).
@@ -108,7 +109,7 @@ include(cmake/NiJucePlugin.cmake)
 # THE PRODUCTS, the one list a new product joins: its plugin
 # (plugins/<product>), its editor library and its tests (tests/<product>,
 # when it has a directory of its own there).
-set(NI_PRODUCTS trance-gate spectrogram listen-in side-chain chord-detector bit-crusher vocalize filter-designer)
+set(NI_PRODUCTS trance-gate spectrogram listen-in side-chain chord-detector bit-crusher vocalize filter-designer loudness-meter)
 # THE SINGLE FILTERS: nine products, one engine (engines/single-filter) and
 # one shell (plugins/_shared/single-filter), each one NI Filter Designer
 # node. A family: their shared tests are each one's (cmake/NiTest.cmake).
