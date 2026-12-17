@@ -78,7 +78,7 @@ impl MonoProducer {
             return;
         };
         /* A NaN here would poison every window it appears in, not just its
-         * own column -- the same guard spectro-core's push carries. */
+         * own column -- the same guard ni-spectro's push carries. */
         block.fill_from_iter(src.iter().map(|&s| if s.is_finite() { s } else { 0.0 }));
     }
 

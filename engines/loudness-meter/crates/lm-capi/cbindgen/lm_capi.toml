@@ -19,6 +19,9 @@ no_includes = true
 
 [export]
 include = ["LmReading", "LmTick", "LmTarget", "LmSpeaker", "LmNormalisation", "NiParamInfo", "NiParamKind"]
+# The parameter table (src/params.rs) is Rust-only: C reads it through
+# lm_param_*, by index, and the shell keeps its own names for the indices.
+exclude = ["Param", "PARAM_COUNT", "SPANS"]
 
 [export.rename]
 "LmCore" = "LmCore"

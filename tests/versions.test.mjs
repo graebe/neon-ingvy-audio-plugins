@@ -70,7 +70,7 @@ const PRODUCTS = {
   },
   spectrogram: {
     juce: { cmake: 'plugins/spectrogram/CMakeLists.txt', bundle: 'NISpectrogram' },
-    crates: ['spectro-core', 'spectro-recv', 'spectro-capi'].map(
+    crates: ['spectro-recv', 'spectro-capi'].map(
       (c) => `engines/spectro/crates/${c}/Cargo.toml`),
   },
   'listen-in': {
@@ -90,7 +90,7 @@ const PRODUCTS = {
   },
   'loudness-meter': {
     juce: { cmake: 'plugins/loudness-meter/CMakeLists.txt', bundle: 'NILoudnessMeter' },
-    crates: ['lm-core', 'lm-capi'].map(
+    crates: ['lm-capi'].map(
       (c) => `engines/loudness-meter/crates/${c}/Cargo.toml`),
   },
   /* The directory is `modules/bit-crusher`, the module ID `ni-bit-crusher`. */
@@ -127,6 +127,16 @@ const PRODUCTS = {
    * it by revision from another repository. */
   'music-core': {
     crates: ['engines/shared/crates/music-core/Cargo.toml'],
+  },
+  /* BS.1770 / R128 measurement and the STFT spectrogram analyzer, shared and
+   * versioned like music-core: each moved out of a product engine (NI
+   * Loudness Meter's, NI Spectrogram's) when a second product needed it, so
+   * its version is its own now, not the product's. */
+  'ni-loudness': {
+    crates: ['engines/shared/crates/ni-loudness/Cargo.toml'],
+  },
+  'ni-spectro': {
+    crates: ['engines/shared/crates/ni-spectro/Cargo.toml'],
   },
   /* The directory is `modules/side-chain` and the module ID inside it is
    * `ni-side-chain`: charlesvestal/schwung-ducker already owns `ducker` on the

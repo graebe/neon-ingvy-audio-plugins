@@ -428,20 +428,11 @@ version = "2026.12.17+1"
 dependencies = [
  "assert_no_alloc",
  "cbindgen",
- "lm-core",
  "ni-dsp",
+ "ni-loudness",
  "ni-params",
  "rtrb",
  "shell-core",
-]
-
-[[package]]
-name = "lm-core"
-version = "2026.12.17+1"
-dependencies = [
- "assert_no_alloc",
- "ni-params",
- "proptest",
 ]
 
 [[package]]
@@ -503,6 +494,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ni-loudness"
+version = "2026.12.17+1"
+dependencies = [
+ "assert_no_alloc",
+ "proptest",
+]
+
+[[package]]
 name = "ni-params"
 version = "2026.10.10+1"
 dependencies = [
@@ -514,6 +513,18 @@ name = "ni-schwung"
 version = "2026.10.9+1"
 dependencies = [
  "ni-dsp",
+]
+
+[[package]]
+name = "ni-spectro"
+version = "2026.10.10+2"
+dependencies = [
+ "assert_no_alloc",
+ "atomic_float",
+ "fastrand",
+ "realfft",
+ "rtrb",
+ "rustfft",
 ]
 
 [[package]]
@@ -1006,21 +1017,9 @@ version = "2026.10.10+2"
 dependencies = [
  "assert_no_alloc",
  "cbindgen",
+ "ni-spectro",
  "shell-capi",
- "spectro-core",
  "spectro-recv",
-]
-
-[[package]]
-name = "spectro-core"
-version = "2026.10.10+2"
-dependencies = [
- "assert_no_alloc",
- "atomic_float",
- "fastrand",
- "realfft",
- "rtrb",
- "rustfft",
 ]
 
 [[package]]
@@ -1030,8 +1029,8 @@ dependencies = [
  "assert_no_alloc",
  "bus-core",
  "fastrand",
+ "ni-spectro",
  "rtrb",
- "spectro-core",
 ]
 
 [[package]]

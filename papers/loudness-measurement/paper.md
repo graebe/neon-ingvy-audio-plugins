@@ -144,8 +144,8 @@ A loudness meter supplies them.
 
 ### 1.5 Scope and contribution
 
-This paper is the design document of NI Loudness Meter's engine,
-`engines/loudness-meter/crates/lm-core`. It aims to be complete enough that a
+This paper is the design document of the measurement NI Loudness Meter's
+engine is built on, `engines/shared/crates/ni-loudness`. It aims to be complete enough that a
 reader can audit every choice in the code against a standard or a
 measurement. Its contributions are:
 
@@ -177,7 +177,7 @@ measurement. Its contributions are:
 | $L$ | oversampling factor |
 | dBTP | true-peak level, dB relative to full scale |
 
-Code is cited by path relative to `engines/loudness-meter/crates/lm-core/`.
+Code is cited by path relative to `engines/shared/crates/ni-loudness/`.
 
 ---
 
@@ -1025,8 +1025,8 @@ reference value of 0.0 assumes ideal band-limiting.
 
 ### 6.1 Structure
 
-The engine is a single Rust crate, `lm-core`, with no dependencies beyond the
-repository's parameter-table crate. It has seven modules (`src/lib.rs`):
+The measurement is a single Rust crate, `ni-loudness`, with no dependencies.
+It has six modules (`src/lib.rs`):
 
 | Module | Contents |
 |---|---|
@@ -1036,10 +1036,10 @@ repository's parameter-table crate. It has seven modules (`src/lib.rs`):
 | `meter` | sub-blocks, windows, readings and transport rules |
 | `layout` | the channel weights |
 | `targets` | the delivery targets |
-| `params` | the host parameters |
 
-A `Meter` belongs to the audio thread. The C ABI shell (`lm-capi`) carries its
-readings to the editor, and the plug-in passes audio through untouched.
+A `Meter` belongs to the audio thread. The plug-in's C ABI shell (`lm-capi`)
+declares its host parameters and carries the readings to the editor, and the
+plug-in passes audio through untouched.
 
 **The per-sample path** (`Meter::process`) runs, for every channel and every sample:
 
@@ -1255,7 +1255,8 @@ top of each block:
 
 `meter::tests::transport_rules` checks each case.
 
-All parameters are non-automatable choices (`src/params.rs`). A host lane that
+All parameters are non-automatable choices
+(`engines/loudness-meter/crates/lm-capi/src/params.rs`). A host lane that
 moved the target mid-programme would make the measurement meaningless.
 
 ### 6.9 Mono
@@ -1381,7 +1382,7 @@ cannot be isolated [11, Table 2].
 
 ### 8.1 Method
 
-**Engine tests.** `cargo test -p lm-core --release` runs 50 tests, all
+**Engine tests.** `cargo test -p ni-loudness --release` runs 50 tests, all
 passing on 2026-12-17:
 
 - 27 unit tests in the modules;
@@ -1583,7 +1584,7 @@ After the engine and the plugin were written, they were reviewed by a senior
 DSP engineer against this question: *what concrete implementation issues could
 there be, and do we need anti-aliasing, oversampling or any other method?* The
 review measured rather than reasoned wherever it could, with throwaway programs
-against `lm-core`. Every finding below was mitigated, and each mitigation is
+against `ni-loudness`. Every finding below was mitigated, and each mitigation is
 held by a test that fails without it.
 
 **Verdict.** The measurement itself was sound: per-rate K-weighting in double
@@ -1699,8 +1700,8 @@ From the repository root:
 
 ```sh
 . scripts/rust-env.sh
-cargo test -p lm-core --release                                   # 50 tests
-cargo run  -p lm-core --release --example paper_figures \
+cargo test -p ni-loudness --release                               # 50 tests
+cargo run  -p ni-loudness --release --example paper_figures \
     > papers/loudness-measurement/figures/data.csv                # about 15 s
 python3 papers/loudness-measurement/figures/plot.py              # figures + results.md
 ```
@@ -1729,7 +1730,7 @@ the machine; every other number is deterministic.
 
 The text is © 2026 Torben Gräber. The example program and `plot.py` are
 GPL-3.0-or-later, like the rest of the repository. They use only the Rust and
-Python standard libraries and `lm-core`.
+Python standard libraries and `ni-loudness`.
 
 The standards were read from their published texts (Section References). No
 code was taken from any other meter. The K-weighting prototype parameters are

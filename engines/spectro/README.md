@@ -12,7 +12,7 @@ analysis is this repository's own
 
 ```
 cargo test              # the FFT, the band mapping, equivalence, no-allocation proofs
-cargo test --release -p spectro-core --lib -- --ignored --nocapture fft_timings
+cargo test --release -p ni-spectro --lib -- --ignored --nocapture fft_timings
 cargo test --release -p spectro-recv --test bench -- --ignored --nocapture
 ```
 
@@ -24,17 +24,20 @@ the Move has no screen to draw a spectrogram on. So there is no `spectro-move`,
 and `cmake/Schwung.cmake` says the same thing where a build would look for it.
 
 A crate belongs to exactly one product, which is also why the two engines never
-depend on each other.
+depend on each other. The analysis itself is the exception the house rule
+allows: it lives in `engines/shared/crates/ni-spectro`, product-free, because
+a second product (NI Sound Analysis) analyses with it too.
 
 ## The shape of it
 
 | | |
 |---|---|
-| `fft.rs` | the real-input FFT: realfft, planned once, run without allocating |
-| `window.rs` | Hann, periodic, with the coherent gain that makes a full-scale sine read 0 dB |
-| `bands.rs` | log-spaced bands, peak power per band, dB to byte, power tables for sums |
-| `lib.rs` | the analyzer, and the rtrb ring its columns cross |
-| `reference.rs` | the analysis before it was optimised, on rustfft's full-length transform: the equivalence oracle |
+| [`ni-spectro`](../shared/crates/ni-spectro) | the analysis, shared and product-free; its files: |
+| `ni-spectro/src/fft.rs` | the real-input FFT: realfft, planned once, run without allocating |
+| `ni-spectro/src/window.rs` | Hann, periodic, with the coherent gain that makes a full-scale sine read 0 dB |
+| `ni-spectro/src/bands.rs` | log-spaced bands, peak power per band, dB to byte, power tables for sums |
+| `ni-spectro/src/lib.rs` | the analyzer, and the rtrb ring its columns cross |
+| `ni-spectro/src/reference.rs` | the analysis before it was optimised, on rustfft's full-length transform: the equivalence oracle |
 | `crates/spectro-recv` | several sources into one picture, pumped by a worker thread |
 | `crates/spectro-capi` | the C ABI; the `spectro_core.h` and `spectro_recv.h` its `build.rs` generates are the contract |
 

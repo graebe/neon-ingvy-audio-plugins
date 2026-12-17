@@ -30,7 +30,7 @@ ni-params = { path = "../../../shared/crates/ni-params" }
 # core-only without its default `std` feature.
 wmidi = { workspace = true }
 # The Spectral engine's transforms (src/spectral.rs), with the SIMD paths
-# spectro-core takes: AVX and SSE on x86_64, NEON on aarch64.
+# ni-spectro takes: AVX and SSE on x86_64, NEON on aarch64.
 realfft = { workspace = true, optional = true, features = ["avx", "sse", "neon"] }
 # Complex numbers for the predictor's roots, which a capture reads formants
 # from (src/voice.rs). `std` for the transcendental functions.

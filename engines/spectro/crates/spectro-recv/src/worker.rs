@@ -44,7 +44,7 @@ use std::time::{Duration, Instant};
 use crate::engine::{Engine, Plan, PUMP_FRAMES};
 
 /// How often the worker looks for new audio. A hop is ~21 ms at every rate
-/// (see spectro_core::TARGET_COLUMNS_PER_S), so a column waits at most a
+/// (see ni_spectro::TARGET_COLUMNS_PER_S), so a column waits at most a
 /// quarter of one before it is computed.
 pub const TICK: Duration = Duration::from_millis(5);
 
@@ -221,7 +221,7 @@ mod tests {
     use super::*;
     use crate::ring::mono_ring;
     use core::sync::atomic::AtomicUsize;
-    use spectro_core::{Analyzer, Config};
+    use ni_spectro::{Analyzer, Config};
 
     fn engine() -> Box<Engine> {
         let (own, _rx) = Analyzer::new(Config::default()).split();

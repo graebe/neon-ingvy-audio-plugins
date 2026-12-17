@@ -20,7 +20,7 @@
 #
 # PRODUCT engines stay INDEPENDENT of each other. A product crate may depend on
 # its own engine's crates, on the house transport and on the shared crates
-# below, and on nothing else in this file; spectro-core knowing about tg-core
+# below, and on nothing else in this file; spectro-recv knowing about tg-core
 # would be a coupling nobody asked for.
 #
 # audio-bus is the exception that names the rule. It is NOT a product engine --
@@ -39,9 +39,9 @@ members = [
     "engines/trance-gate/crates/tg-capi",     # the C ABI -> the plugin
     "engines/trance-gate/crates/tg-move",     # the Schwung vtable -> the module
     "engines/trance-gate/crates/tg-web",      # the C ABI as wasm -> the Move's web editor
-    # The Spectrogram: one core, one wrapper. No Move target -- the hardware
-    # has no screen to draw a spectrogram on.
-    "engines/spectro/crates/spectro-core",
+    # The Spectrogram: a receiver and one wrapper over the shared analyzer
+    # (ni-spectro, below). No Move target -- the hardware has no screen to
+    # draw a spectrogram on.
     "engines/spectro/crates/spectro-recv",   # listen-in: many sources, and the clash
     "engines/spectro/crates/spectro-capi",
     # The house transport. Not a product -- see the note above.
@@ -65,9 +65,9 @@ members = [
     "engines/vocalize/crates/vz-core",        # the DSP
     "engines/vocalize/crates/vz-capi",        # the C ABI -> the plugin
     "engines/vocalize/crates/vz-move",        # the Schwung vtable -> the module
-    # NI Loudness Meter: one core, one wrapper. Live-only: the Move has no
-    # screen to read a loudness history on (plugins/loudness-meter/README.md).
-    "engines/loudness-meter/crates/lm-core",  # BS.1770 / R128 measurement
+    # NI Loudness Meter: one wrapper over the shared measurement (ni-loudness,
+    # below). Live-only: the Move has no screen to read a loudness history on
+    # (plugins/loudness-meter/README.md).
     "engines/loudness-meter/crates/lm-capi",  # the C ABI -> the plugin
     # NI Filter Designer: one core, two wrappers, the Side-Chain's shape.
     "engines/filter-designer/crates/fd-core",  # the DSP
@@ -106,6 +106,8 @@ members = [
     "engines/shared/crates/ni-filter",        # filter families as TPT sections, and their response
     "engines/shared/crates/ni-filter-node",   # one filter as an equaliser plays it: design, glides, fades
     "engines/shared/crates/ni-analyzer",      # an equaliser's analyzer: rings in one lane, their spectrum
+    "engines/shared/crates/ni-loudness",      # BS.1770 / R128 measurement: loudness, range, true peak
+    "engines/shared/crates/ni-spectro",       # the STFT analyzer: spectrogram columns through a ring
 ]
 
 # NEVER PUBLISHED. These crates ship inside the products and nowhere else, so
@@ -131,7 +133,7 @@ publish = false
 # What may appear here at all is deny.toml's to decide (licence and source);
 # scripts/gen-rust-notices.sh writes the notices for whatever ships.
 [workspace.dependencies]
-# The Spectrogram's FFT, and the complex transform its test oracle runs.
+# ni-spectro's FFT, and the complex transform its test oracle runs.
 realfft = { version = "3.5.0", default-features = false }
 rustfft = { version = "6.4.1", default-features = false }
 # Complex numbers: NI Vocalize's capture finds a predictor's roots with them.

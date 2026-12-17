@@ -22,7 +22,7 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use spectro_core::Config;
+use ni_spectro::Config;
 use spectro_recv::{Receiver, OWN};
 
 struct Counting;

@@ -399,16 +399,18 @@ add_subdirectory(single-filter)
 
 # ---------------------------------------------------------------- Spectrogram
 
-# THE ANALYZER'S OWN TESTS, which are cargo's: the FFT against a naive DFT, the
-# band mapping, and a counting global allocator proving the audio path allocates
-# nothing. Run from here rather than left to be remembered.
+# THE RECEIVER'S AND THE C ABI'S OWN TESTS, which are cargo's: several sources
+# into one picture, the worker, and a counting global allocator proving the
+# audio path allocates nothing. Run from here rather than left to be
+# remembered. The analyzer's own (the FFT against a naive DFT, the band
+# mapping) are ni_shared's: it is engines/shared/crates/ni-spectro.
 #
 # RUST_ENV and RUST_CARGO come from cmake/RustToolchain.cmake, which found the
 # toolchain the hard way (rustup's shims are often not on PATH).
 # -p, not --manifest-path: there is ONE workspace and it is at the repository
 # root, so the crates are selected by name rather than by pointing cargo at a
 # per-engine Cargo.toml that no longer exists.
-ni_cargo_test(spectro_core spectro-core spectro-recv spectro-capi)
+ni_cargo_test(spectro_core spectro-recv spectro-capi)
 
 # The same claims through the C ABI the plugin links, because a hand-written
 # header can drift from its implementation without either side failing to
@@ -468,8 +470,10 @@ ni_cargo_test(shell_core shell-core shell-capi)
 # THE SHARED CRATES' OWN TESTS. Every product's goldens cover them through the
 # products; these pin each piece on its own -- the analyzer with its editor's
 # half (the spectrum), which the workspace's features switch on (the shells'
-# capi crates ask for it).
-ni_cargo_test(ni_shared ni-dsp ni-schwung ni-params ni-filter ni-filter-node ni-analyzer)
+# capi crates ask for it); the loudness measurement with EBU Tech 3341's and
+# 3342's conformance cases; the spectrogram analyzer's FFT against a naive DFT.
+ni_cargo_test(ni_shared ni-dsp ni-schwung ni-params ni-filter ni-filter-node ni-analyzer
+              ni-loudness ni-spectro)
 
 # THE SCHWUNG HOST'S TABLES, FROM ITS OWN HEADERS. ni-schwung mirrors
 # host_api_v1_t and audio_fx_api_v2_t in Rust; abi/layout.def writes their
@@ -525,12 +529,12 @@ ni_cargo_test(cd_core_rs cd-core cd-capi)
 
 # ------------------------------------------------------------ NI Loudness Meter
 
-# THE ENGINE'S OWN CLAIMS, which are cargo's: the K-weighting against the
-# Recommendation's coefficients and at every rate, the true peak between the
-# samples, the gates, EBU Tech 3341's and 3342's conformance cases
-# synthesised from their definitions, and a counting allocator over everything
-# the audio thread calls. The C ABI from C, against the header cbindgen
-# writes (lm-capi/build.rs) and the real archive.
+# THE ENGINE'S OWN CLAIMS, which are cargo's: the parameter table, the
+# readings and the history through the shell, and a counting allocator over
+# everything the audio thread calls. The measurement's own (the K-weighting,
+# the true peak, the gates, EBU Tech 3341's and 3342's conformance cases) are
+# ni_shared's: it is engines/shared/crates/ni-loudness. The C ABI from C,
+# against the header cbindgen writes (lm-capi/build.rs) and the real archive.
 add_executable(lm_core_tests ${CMAKE_SOURCE_DIR}/engines/loudness-meter/tests/test_core.c)
 target_link_libraries(lm_core_tests PRIVATE lm_engine)
 if (NOT WIN32)
@@ -538,7 +542,7 @@ if (NOT WIN32)
 endif()
 add_test(NAME lm_core COMMAND lm_core_tests)
 
-ni_cargo_test(lm_core_rs lm-core lm-capi)
+ni_cargo_test(lm_core_rs lm-capi)
 
 # The handoff's seam, holding a real bus writer the way NI Listen-In does.
 # The shell_handoff_* symbols ride in libbus_capi.a, so that is what it links.

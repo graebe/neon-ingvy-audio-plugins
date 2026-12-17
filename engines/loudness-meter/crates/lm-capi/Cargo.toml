@@ -14,13 +14,14 @@ name = "lm_capi"
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]
-lm-core = { path = "../lm-core" }
+# The measurement itself: BS.1770 / R128, shared and product-free.
+ni-loudness = { path = "../../../shared/crates/ni-loudness" }
 # The engine's way in and out: commands through rtrb, frames through
 # triple_buffer, both wrapped once for every product.
 shell-core = { path = "../../../shell/crates/shell-core" }
 # The C side of every engine's entry points: strings, handles, the host's rate.
 ni-dsp = { path = "../../../shared/crates/ni-dsp" }
-# The parameter table's shape and its C side (NiParamInfo).
+# The parameter table's shape (src/params.rs) and its C side (NiParamInfo).
 ni-params = { path = "../../../shared/crates/ni-params" }
 # The history's hops, audio thread to message thread: a wait-free SPSC ring.
 rtrb = { workspace = true }

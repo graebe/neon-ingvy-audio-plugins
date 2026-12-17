@@ -1,4 +1,4 @@
-<!-- Written by figures/plot.py from data.csv (`cargo run -p lm-core --release --example paper_figures`). Do not edit. -->
+<!-- Written by figures/plot.py from data.csv (`cargo run -p ni-loudness --release --example paper_figures`). Do not edit. -->
 
 ### Table R1 -- K-weighting coefficients as designed by `kweight.rs`
 
@@ -17,7 +17,7 @@ Largest difference from BS.1770-5 Tables 1 and 2 at 48 kHz: 8.882e-16.
 
 ### Table R2 -- K-weighting response error against the 48 kHz curve, dB (largest |error|, 20 Hz to f)
 
-| design | to 1 kHz | to 10 kHz | to 16 kHz | to 20 kHz |
+| coefficients | up to 1 kHz | up to 10 kHz | up to 16 kHz | up to 20 kHz |
 |---|---|---|---|---|
 | 48 kHz coefficients at 44.1 kHz | 1.1244 | 1.1244 | 1.1244 | 1.1244 |
 | designed at 44.1 kHz | 0.0011 | 0.0015 | 0.0015 | 0.0015 |

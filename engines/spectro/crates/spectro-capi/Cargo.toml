@@ -25,7 +25,8 @@ name = "spectro_capi"
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]
-spectro-core = { path = "../spectro-core" }
+# The analysis itself, shared and product-free.
+ni-spectro = { path = "../../../shared/crates/ni-spectro" }
 # The receiver half. It brings bus-core with it, which is why libspectro_capi.a
 # is still the ONE static library the shell links -- see cmake/NiRust.cmake.
 spectro-recv = { path = "../spectro-recv" }

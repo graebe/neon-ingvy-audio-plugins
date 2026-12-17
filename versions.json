@@ -27,5 +27,11 @@
   "single-filter": "v2026.10.18.1",
 
   "__music-core": "Music theory: pitches, chords, keys and modes. Not a plugin either -- a shared crate that NI Chord-Detector names chords with and that neo-riemann (codeberg.org/graebe/neo-riemann) builds on through a git dependency on this repository. Versioned here because a crate another repository pins by revision should say which release it is.",
-  "music-core": "v2026.11.06.1"
+  "music-core": "v2026.11.06.1",
+
+  "__ni-loudness": "Loudness as ITU-R BS.1770 / EBU R128 measure it: loudness, range and true peak. Not a plugin -- a shared crate that NI Loudness Meter measures with, moved out of that product's engine so NI Sound Analysis can measure with the same code. Versioned here because a crate two products ship should say which release it is.",
+  "ni-loudness": "v2026.12.17.1",
+
+  "__ni-spectro": "The short-time Fourier analyzer that hands spectrogram columns to a UI. Not a plugin -- a shared crate that NI Spectrogram analyses with, moved out of that product's engine so NI Sound Analysis can analyse with the same code. Versioned here because a crate two products ship should say which release it is.",
+  "ni-spectro": "v2026.10.10.2"
 }

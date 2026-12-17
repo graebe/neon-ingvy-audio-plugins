@@ -48,7 +48,7 @@ why it is not allowed anywhere near the audio thread.
 
 use core::ffi::{c_int, c_uchar, c_uint};
 use core::ptr::addr_of_mut;
-use spectro_core::Config;
+use ni_spectro::Config;
 /*
  * THE LISTEN-IN HALF. The analyzer analyses the track the plugin sits on;
  * this lets one plugin also read a Listen-In bus, so two sources can be looked

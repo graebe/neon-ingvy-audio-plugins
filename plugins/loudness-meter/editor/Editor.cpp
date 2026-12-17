@@ -47,7 +47,7 @@ int indexOf (float normalised, int count)
     return count > 1 ? juce::jlimit (0, count - 1, (int) std::lround (normalised * (float) (count - 1))) : 0;
 }
 
-/* The Span choices in seconds; 0 is everything (lm-core's params::SPANS). */
+/* The Span choices in seconds; 0 is everything (lm-capi's params::SPANS). */
 constexpr int spans[] = { 10, 30, 60, 300, 900, 3600, 0 };
 } // namespace
 

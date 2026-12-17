@@ -21,7 +21,7 @@
  */
 
 
-use spectro_core::{Analyzer, Config};
+use ni_spectro::{Analyzer, Config};
 
 use assert_no_alloc::{assert_no_alloc, violation_count, AllocDisabler};
 

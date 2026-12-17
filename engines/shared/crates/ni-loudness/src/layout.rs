@@ -8,7 +8,7 @@ The Recommendation weights a channel by where its loudspeaker stands, not by
 its name: a channel at an azimuth between 60 and 120 degrees (and below 30
 degrees of elevation) is weighted 1.41 (+1.50 dB), because a sound from the
 side is perceived as louder than the same sound from the front; every other
-channel is weighted 1.0; the LFE channel is not measured at all. The shell
+channel is weighted 1.0; the LFE channel is not measured at all. The caller
 knows the host's layout and asks this table; the engine takes the numbers.
 */
 

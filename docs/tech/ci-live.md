@@ -69,7 +69,7 @@ tier, and **tsan** builds the tests under ThreadSanitizer and runs them.
 | `versions` | every spelling of a product's version agrees with `versions.json`: the build, the bundle's plist and moduleinfo.json, module.json and every crate |
 | `release` | a tag means what the release workflows think it means |
 | `licenses` | everything that ships has a notice, and every bundle carries them (`licenses_bundle_*`) |
-| `spectro_core` | the FFT against a naive DFT, the band mapping, and `assert_no_alloc`'s guard proving the audio path allocates nothing |
+| `ni_shared`, `spectro_core` | the FFT against a naive DFT, the band mapping, and `assert_no_alloc`'s guard proving the audio path allocates nothing — the analyzer's (ni-spectro) in `ni_shared`, the receiver's and the C ABI's in `spectro_core` |
 
 The JS suites skip rather than fail when node is absent: a C++ developer building
 the plugin should not need a JS toolchain to run the C tests.

@@ -103,7 +103,7 @@ pub enum Transport {
     Unknown,
     Playing,
     Stopped,
-    /// The plugin is bypassed: never measured, and not a transport change.
+    /// The processing is bypassed: never measured, and not a transport change.
     Bypassed,
 }
 

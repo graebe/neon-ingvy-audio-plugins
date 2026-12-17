@@ -2,15 +2,16 @@
 // Copyright (C) 2026 Torben Gräber
 
 /*
- * spectro-core -- a short-time Fourier analyzer that hands finished
- * spectrogram columns to a UI.
+ * ni-spectro -- a short-time Fourier analyzer that hands finished
+ * spectrogram columns to a UI. Product-free; NI Spectrogram analyses with it
+ * (spectro-recv, spectro-capi).
  *
  * TWO HALVES, ONE PER THREAD. The `Producer` is fed samples and runs one
  * transform per hop, on whichever thread feeds it; the finished column -- one
  * byte per band -- goes into a wait-free single-producer/single-consumer ring
  * (rtrb) that the `Consumer` drains. Through spectro_capi's `spectro_push_f32`
  * the producing thread is the audio thread, and the comments below call it
- * that. In the Spectrogram it is not: spectro-recv feeds every analyzer from a
+ * that. In NI Spectrogram it is not: spectro-recv feeds every analyzer from a
  * worker thread of its own, so several sources stay in step and the host's
  * audio and UI threads run no transforms at all.
  *

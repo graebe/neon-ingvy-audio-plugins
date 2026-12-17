@@ -5,7 +5,8 @@
 The `lm_*` C ABI: NI Loudness Meter's engine as its JUCE shell holds it.
 
 WHAT THIS CRATE IS ALLOWED TO DO: null-check, bound-check, copy into C memory,
-and hand the call to `lm-core`. What anything measures is decided there.
+and hand the call to `ni-loudness`. What anything measures is decided there;
+the parameter table (`params`) is this product's own.
 
 THE HEADER IS GENERATED. `build.rs` runs cbindgen over this file and writes
 `lm_capi.h` at build time; the C test compiles against it and links this
@@ -38,10 +39,13 @@ out of `extern "C"` is undefined.
 use std::os::raw::{c_char, c_int};
 use std::sync::Mutex;
 
-use lm_core::meter::db;
-use lm_core::{Meter, Param, Speaker, Transport, MAX_CHANNELS, PARAM_COUNT, TARGETS};
 use ni_dsp::ffi::{cstr, drop_box, usable_rate};
+use ni_loudness::meter::db;
+use ni_loudness::{Meter, Speaker, Transport, MAX_CHANNELS, TARGETS};
 use shell_core::{capi, Bridge, Model};
+
+pub mod params;
+use params::{Param, PARAM_COUNT};
 
 #[cfg(test)]
 mod tests;
@@ -141,7 +145,7 @@ pub struct LmTick {
 }
 
 /// A loudspeaker position, as the shell reads it from the host's layout; it
-/// decides the channel's BS.1770 weight. The values are lm-core's `Speaker`.
+/// decides the channel's BS.1770 weight. The values are ni-loudness's `Speaker`.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LmSpeaker {
@@ -503,7 +507,7 @@ pub unsafe extern "C" fn lm_core_reset(core: *mut LmCore) {
 /// The longest target name, with its NUL.
 pub const LM_TARGET_NAME_MAX: usize = 48;
 
-/// One delivery target (lm-core's `targets`). `max_short_term` is minus
+/// One delivery target (ni-loudness's `targets`). `max_short_term` is minus
 /// infinity for a target without a short-term limit.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -558,7 +562,7 @@ pub unsafe extern "C" fn lm_target_info(index: i32, out: *mut LmTarget) -> bool 
     true
 }
 
-/// What a playback normaliser would do (lm-core's `Target::normalise`).
+/// What a playback normaliser would do (ni-loudness's `Target::normalise`).
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LmNormalisation {

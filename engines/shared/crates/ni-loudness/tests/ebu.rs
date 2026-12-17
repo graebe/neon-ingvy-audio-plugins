@@ -12,7 +12,7 @@ left to the full tier, which has the files.
 The expected values and tolerances are the EBU's.
 */
 
-use lm_core::Meter;
+use ni_loudness::Meter;
 use std::f64::consts::PI;
 
 const RATE: f64 = 48000.0;

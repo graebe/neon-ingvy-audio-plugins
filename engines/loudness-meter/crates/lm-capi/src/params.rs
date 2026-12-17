@@ -16,7 +16,7 @@ state.
 APPEND ONLY. The index is what a host stores in a session.
 */
 
-use crate::targets::TARGETS;
+use ni_loudness::TARGETS;
 
 /// The parameters, in the order the shell declares them.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

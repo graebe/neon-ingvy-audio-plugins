@@ -7,7 +7,7 @@
  * designs both filters again) and the transport rules.
  */
 
-use lm_core::{Meter, Transport};
+use ni_loudness::{Meter, Transport};
 
 use assert_no_alloc::{assert_no_alloc, violation_count, AllocDisabler};
 

@@ -5,7 +5,7 @@ order: 19
 hosts: [live]
 formats: [VST3]
 engine: engines/loudness-meter
-crates: [lm-core, lm-capi]
+crates: [ni-loudness, lm-capi]
 tests: [lm_core_rs, lm_core, ni_ui_tests_loudness_meter_unit, juce_host_NILoudnessMeter, codesign_NILoudnessMeter]
 notOnMove: >-
   Live-only: a loudness meter is a picture and a page of numbers, and the Move
@@ -223,10 +223,10 @@ programme that long. Memory stays constant however long it runs.
 
 ## How it is built
 
-The engine is Rust (`engines/loudness-meter`): `lm-core` measures, `lm-capi`
-gives it a C ABI. The K-weighting is designed afresh for each sample rate in
-double precision; the true-peak interpolator is a polyphase Kaiser-windowed
-sinc. The plugin around it is a JUCE 9 VST3 for macOS (Linux and Windows
+The engine is Rust: `ni-loudness` (`engines/shared/crates/ni-loudness`)
+measures, `lm-capi` (`engines/loudness-meter`) gives it a C ABI. The
+K-weighting is designed afresh for each sample rate in double precision; the
+true-peak interpolator is a polyphase Kaiser-windowed sinc. The plugin around it is a JUCE 9 VST3 for macOS (Linux and Windows
 follow), its window built from the native Ultraviolet kit. Nothing on the
 audio thread allocates or locks.
 

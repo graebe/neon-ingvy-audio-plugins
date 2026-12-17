@@ -25,7 +25,7 @@ pushers, or a configure racing either, is undefined.
 
 use core::ffi::{c_int, c_uchar};
 use core::ptr::addr_of_mut;
-use spectro_core::{pick_fft_size, pick_hop, Analyzer, Config, Consumer, Producer};
+use ni_spectro::{pick_fft_size, pick_hop, Analyzer, Config, Consumer, Producer};
 
 /*
  * THE DEFAULTS, for a caller that wants to state them explicitly.
@@ -63,7 +63,7 @@ pub const SPECTRO_DB_CEIL: f32 = 0.0 as f32;
 /// Columns the ring holds before it starts dropping them: ~5 s at the
 /// defaults. A drainer running at 60 Hz leaves at most one behind.
 pub const SPECTRO_COLUMN_CAPACITY: c_int = 256;
-const _: () = assert!(SPECTRO_COLUMN_CAPACITY as usize == spectro_core::COLUMN_CAPACITY);
+const _: () = assert!(SPECTRO_COLUMN_CAPACITY as usize == ni_spectro::COLUMN_CAPACITY);
 
 /*
  * ONE C HANDLE, TWO RUST HALVES.

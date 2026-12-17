@@ -143,7 +143,7 @@ mod tests {
         }
     }
 
-    /// Timings, not assertions: `cargo test --release -p spectro-core --lib
+    /// Timings, not assertions: `cargo test --release -p ni-spectro --lib
     /// -- --ignored --nocapture fft_timings`. The best of several rounds, so
     /// a busy machine inflates the number less.
     #[test]

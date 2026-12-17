@@ -4,7 +4,7 @@
 /*
  * The spectro_* and srecv_* C ABI, called the way the shell calls it.
  *
- * spectro-core and spectro-recv test the analysis. tests/spectro_columns.c and
+ * ni-spectro and spectro-recv test the analysis. tests/spectro_columns.c and
  * tests/srecv_api.c test the generated headers against the release
  * staticlib -- which cargo's coverage cannot see. These make the ABI's own
  * promises from Rust, through the same raw pointers: null is a no-op
@@ -21,7 +21,7 @@
 use super::*;
 use core::ffi::c_int;
 use core::ptr::{null, null_mut};
-use spectro_core::Config;
+use ni_spectro::Config;
 
 const SR: f32 = 48_000.0;
 const BANDS: usize = SPECTRO_BANDS as usize;

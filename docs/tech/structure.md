@@ -13,7 +13,7 @@ whole checkout.
 engines/<product>/crates     the core, and its wrappers
 engines/single-filter/crates the nine single filters' one engine (ADR 0008)
 engines/shared/crates        ni-dsp, ni-schwung, ni-params, ni-filter, ni-filter-node, ni-analyzer,
-                             music-core — shared, product-free
+                             ni-loudness, ni-spectro, music-core — shared, product-free
 plugins/<product>/           the VST3 on the JUCE shell
 plugins/<product>/editor/    the product's native editor, on the kit
 plugins/_shared/single-filter/  the nine single filters' processor and editor
@@ -36,10 +36,10 @@ versions.json                one version per product
 
 The *product* engines never depend on each other. `engines/trance-gate/crates`
 holds `tg-core` and its three wrappers (`tg-capi`, `tg-move`, `tg-web`);
-`engines/spectro/crates` holds `spectro-core`, its receiver `spectro-recv`
-and its one wrapper. They are all members of a single Cargo workspace
-rooted at the repository, which is what lets `.cargo/config.toml` apply one set
-of target flags to all of them.
+`engines/spectro/crates` holds its receiver `spectro-recv` and its one
+wrapper, over the shared analyzer `ni-spectro`. They are all members of a
+single Cargo workspace rooted at the repository, which is what lets
+`.cargo/config.toml` apply one set of target flags to all of them.
 
 `engines/audio-bus` is the exception that names the rule, and it is worth being
 explicit about rather than letting it look like drift. It is **not a product
@@ -47,7 +47,7 @@ engine** — it is the house transport, shared as the native kit is shared, and 
 exists precisely so that two products can share one thing: a Listen-In publishes
 audio into a shared-memory bus and a Spectrogram reads it out. Any product may
 depend on it; **it depends on no product in return**, which is the direction that
-actually matters. `spectro-core` knowing about `tg-core` would still be a
+actually matters. `spectro-recv` knowing about `tg-core` would still be a
 coupling nobody asked for.
 
 `engines/shell` and `engines/shared` follow the same rule.
@@ -61,10 +61,14 @@ state-variable sections, the equaliser's matched shapes, and the exact
 response of every cascade — ADR 0005), `ni-filter-node` (one filter as an
 equaliser plays it: its types and design, and the node that glides, morphs
 and fades between designs — NI Filter Designer's sixteen and each single
-filter's one) and `ni-analyzer` (an equaliser's analyzer: the rings an engine
-keeps in one lane, and their spectrum on the editor's thread). Each names no product. A piece moves
-there once it is truly identical in two products; what differs stays in the
-product, as each product's rate list does.
+filter's one), `ni-analyzer` (an equaliser's analyzer: the rings an engine
+keeps in one lane, and their spectrum on the editor's thread), `ni-loudness`
+(loudness as ITU-R BS.1770 and EBU R128 measure it: loudness, range and true
+peak — NI Loudness Meter's measurement, and NI Sound Analysis's) and
+`ni-spectro` (the short-time Fourier analyzer that hands spectrogram columns
+to a UI — NI Spectrogram's, and NI Sound Analysis's). Each names no product as
+its owner. A piece moves there once it is truly identical in two products;
+what differs stays in the product, as each product's rate list does.
 
 ## One shell for every plugin
 

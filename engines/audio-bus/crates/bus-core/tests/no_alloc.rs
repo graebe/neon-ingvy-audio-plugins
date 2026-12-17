@@ -4,7 +4,7 @@
 /*
  * The audio thread allocates nothing, asserted rather than claimed.
  *
- * The same guard spectro-core carries, for the same reason: a malloc on the
+ * The same guard ni-spectro carries, for the same reason: a malloc on the
  * audio thread is not a slow path, it is a lock shared with every other thread
  * in the process, and the symptom is a click under load that no profiler
  * catches because it happens once a minute.

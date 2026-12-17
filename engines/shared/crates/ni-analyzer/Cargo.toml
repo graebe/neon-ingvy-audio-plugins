@@ -20,7 +20,7 @@ spectrum = ["dep:realfft"]
 
 [dependencies]
 # The analyzer's transform, on the editor's thread, with the SIMD paths
-# spectro-core takes.
+# ni-spectro takes.
 realfft = { workspace = true, optional = true, features = ["avx", "sse", "neon"] }
 
 [dev-dependencies]

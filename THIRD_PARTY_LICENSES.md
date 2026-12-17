@@ -155,17 +155,17 @@ first is NI Chord-Detector. The OFL is permissive and GPL-compatible.
 | Crates | Where | Licence |
 |---|---|---|
 | `tg-core`, `tg-capi`, `tg-move`, `tg-web` | `engines/trance-gate` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
-| `spectro-core`, `spectro-recv`, `spectro-capi` | `engines/spectro` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
+| `spectro-recv`, `spectro-capi` | `engines/spectro` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `bus-core`, `bus-capi` | `engines/audio-bus` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `sc-core`, `sc-capi`, `sc-move`, `sc-web` | `engines/side-chain` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `cd-core`, `cd-capi` | `engines/chord-detector` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
-| `lm-core`, `lm-capi` | `engines/loudness-meter` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
+| `lm-capi` | `engines/loudness-meter` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `bc-core`, `bc-capi`, `bc-move` | `engines/bit-crusher` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `vz-core`, `vz-capi`, `vz-move` | `engines/vocalize` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `fd-core`, `fd-capi`, `fd-move` | `engines/filter-designer` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `sf-core`, `sf-capi`, `sf-move`, `sf-move-high-pass`, `sf-move-low-pass`, `sf-move-band-pass`, `sf-move-notch`, `sf-move-bell`, `sf-move-low-shelf`, `sf-move-high-shelf`, `sf-move-tilt`, `sf-move-all-pass` | `engines/single-filter` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `shell-core`, `shell-capi` | `engines/shell` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
-| `ni-dsp`, `ni-schwung`, `ni-params`, `ni-filter`, `ni-filter-node`, `ni-analyzer` | `engines/shared` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
+| `ni-dsp`, `ni-schwung`, `ni-params`, `ni-filter`, `ni-filter-node`, `ni-analyzer`, `ni-loudness`, `ni-spectro` | `engines/shared` | **GPL-3.0-or-later**, © 2026 Torben Gräber |
 | `music-core` | `engines/shared` | **GPL-3.0-or-later**, © 2026 Torben Gräber — moved here from [neo-riemann](https://codeberg.org/graebe/neo-riemann), where it was MIT under the same owner |
 
 These are the workspace's members, each `publish = false`, and

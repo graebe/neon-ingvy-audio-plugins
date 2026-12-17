@@ -13,21 +13,21 @@ papers/loudness-measurement/figures/plot.py turns them into the SVG figures
 and figures/results.md:
 
     . scripts/rust-env.sh
-    cargo run -p lm-core --release --example paper_figures \
+    cargo run -p ni-loudness --release --example paper_figures \
         > papers/loudness-measurement/figures/data.csv
     python3 papers/loudness-measurement/figures/plot.py
 
-std and lm-core only. Where a figure needs something the engine does not
+std and ni-loudness only. Where a figure needs something the engine does not
 expose (the true-peak interpolator's individual points, a 32-bit filter, the
 literal gating algorithm), the example builds a replica and, where the engine
 does the same thing, checks the replica against it sample for sample.
 */
 
-use lm_core::histogram::{energy, lufs, Histogram};
-use lm_core::kweight::{Biquad, KState, KWeighting, HIGHPASS_F0, HIGHPASS_Q};
-use lm_core::meter::Tick;
-use lm_core::truepeak::{Interpolator, PeakState, BETA, TAPS};
-use lm_core::{Meter, TARGETS};
+use ni_loudness::histogram::{energy, lufs, Histogram};
+use ni_loudness::kweight::{Biquad, KState, KWeighting, HIGHPASS_F0, HIGHPASS_Q};
+use ni_loudness::meter::Tick;
+use ni_loudness::truepeak::{Interpolator, PeakState, BETA, TAPS};
+use ni_loudness::{Meter, TARGETS};
 use std::f64::consts::PI;
 use std::time::Instant;
 
@@ -1170,7 +1170,9 @@ fn targets() {
 }
 
 fn main() {
-    println!("# Written by `cargo run -p lm-core --release --example paper_figures`. Do not edit.");
+    println!(
+        "# Written by `cargo run -p ni-loudness --release --example paper_figures`. Do not edit."
+    );
     kweighting();
     precision();
     true_peak();

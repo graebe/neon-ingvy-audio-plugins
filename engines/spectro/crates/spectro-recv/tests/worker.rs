@@ -14,7 +14,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use bus_core::Writer;
-use spectro_core::{pick_fft_size, pick_hop, Config};
+use ni_spectro::{pick_fft_size, pick_hop, Config};
 use spectro_recv::{Receiver, OWN};
 
 const SR: f32 = 48_000.0;

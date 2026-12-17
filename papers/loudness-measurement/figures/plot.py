@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Torben Gräber
-"""Turn data.csv (written by the lm-core `paper_figures` example) into the
+"""Turn data.csv (written by the ni-loudness `paper_figures` example) into the
 paper's SVG figures and results.md. Standard library only.
 
     . scripts/rust-env.sh
-    cargo run -p lm-core --release --example paper_figures \\
+    cargo run -p ni-loudness --release --example paper_figures \\
         > papers/loudness-measurement/figures/data.csv
     python3 papers/loudness-measurement/figures/plot.py
 """
@@ -307,7 +307,7 @@ def table(header, rows):
 
 
 def results(d):
-    md = ["<!-- Written by figures/plot.py from data.csv (`cargo run -p lm-core --release "
+    md = ["<!-- Written by figures/plot.py from data.csv (`cargo run -p ni-loudness --release "
           "--example paper_figures`). Do not edit. -->", ""]
 
     def sec(title, note, header, rows):
@@ -328,7 +328,7 @@ def results(d):
         v = [abs(num(r[key])) for r in rows if 20 <= num(r["freq"]) <= fmax]
         return f"{max(v):.4f}"
     sec("Table R2 -- K-weighting response error against the 48 kHz curve, dB (largest |error|, 20 Hz to f)",
-        None, ["design", "to 1 kHz", "to 10 kHz", "to 16 kHz", "to 20 kHz"],
+        None, ["coefficients", "up to 1 kHz", "up to 10 kHz", "up to 16 kHz", "up to 20 kHz"],
         [["48 kHz coefficients at 44.1 kHz"] + [worst("err_reused44", f) for f in (1000, 10000, 16000, 20000)],
          ["designed at 44.1 kHz"] + [worst("err_designed44", f) for f in (1000, 10000, 16000, 20000)],
          ["designed at 96 kHz"] + [worst("err_designed96", f) for f in (1000, 10000, 16000, 20000)]])

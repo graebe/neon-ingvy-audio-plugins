@@ -1,4 +1,4 @@
-# Written by `cargo run -p lm-core --release --example paper_figures`. Do not edit.
+# Written by `cargo run -p ni-loudness --release --example paper_figures`. Do not edit.
 ## kw_coefficients
 rate,stage,b0,b1,b2,a1,a2,pole_radius
 44100,shelf,1.53084123005035,-2.65097999515473,1.16907907992159,-1.66365511325602,0.71259542807323,0.84415368

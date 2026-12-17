@@ -1,5 +1,5 @@
 [package]
-name = "spectro-core"
+name = "ni-spectro"
 version = "2026.10.10+2"
 edition = "2021"
 license = "GPL-3.0-or-later"
