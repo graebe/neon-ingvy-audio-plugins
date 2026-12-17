@@ -51,13 +51,21 @@ test('the generated tokens are what scripts/gen-tokens.mjs writes now', () => {
 
 const KIT = join(ROOT, 'plugins', '_shared', 'ui');
 const PLUGINS = join(ROOT, 'plugins');
+const APPS = join(ROOT, 'apps');
 
-/* The trees whose code draws: the kit's sources and gallery, every editor. */
+/* The trees whose code draws: the kit's sources and gallery, every editor,
+ * every application's views and shell. */
 function trees() {
   const out = [join(KIT, 'src'), join(KIT, 'gallery')];
   for (const p of readdirSync(PLUGINS)) {
     const editor = join(PLUGINS, p, 'editor');
     if (existsSync(editor)) out.push(editor);
+  }
+  for (const a of existsSync(APPS) ? readdirSync(APPS) : []) {
+    for (const t of ['src', 'app']) {
+      const tree = join(APPS, a, t);
+      if (existsSync(tree)) out.push(tree);
+    }
   }
   return out;
 }

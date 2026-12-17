@@ -5,7 +5,8 @@
 #
 #   ni_ui_tests                the kit: every tests/ui/*.cpp that is not an
 #                              editor's
-#   ni_ui_tests_<product>      one editor: tests/ui/<product>_*.cpp, with
+#   ni_ui_tests_<product>      one editor, or one application's window
+#                              (apps/<app>): tests/ui/<product>_*.cpp, with
 #                              <product> as the plugin's directory is named
 #                              (trance-gate_*.cpp, side-chain_*.cpp,
 #                              spectrogram_*.cpp, listen-in_*.cpp), registered
@@ -80,7 +81,13 @@ foreach(product IN LISTS NI_PRODUCTS)
     file(GLOB _mine CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${product}_*.cpp)
     if (_mine)
         list(REMOVE_ITEM _kit ${_mine})
-        ni_ui_add_tests(ni_ui_tests_${id} ${_mine} LINK ni_editor_${id})
+        # An application's window is its views library (apps/<app>), a
+        # plugin's its editor's.
+        if (TARGET ni_app_${id})
+            ni_ui_add_tests(ni_ui_tests_${id} ${_mine} LINK ni_app_${id})
+        else()
+            ni_ui_add_tests(ni_ui_tests_${id} ${_mine} LINK ni_editor_${id})
+        endif()
     endif()
     # Listed whether or not they exist yet: the tiers allow a listed test that
     # is not registered, and an editor's first test file needs no edit here.

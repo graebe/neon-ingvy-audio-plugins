@@ -1,0 +1,33 @@
+[package]
+name = "sa-core"
+version = "2026.12.17+1"
+edition = "2021"
+authors = ["Torben Gräber"]
+license = "GPL-3.0-or-later"
+description = "NI Sound Analysis: the worker, the per-channel analysis and the problem detectors"
+publish.workspace = true
+
+[lib]
+crate-type = ["rlib"]
+
+# Of this repository's crates: bus-core is the HOUSE TRANSPORT, which a product
+# crate may take besides the shared ones (see the note at the top of the
+# workspace Cargo.toml); ni-loudness and ni-spectro are the shared measurement
+# and analyzer. No product engine.
+[dependencies]
+bus-core = { path = "../../../audio-bus/crates/bus-core" }
+ni-loudness = { path = "../../../shared/crates/ni-loudness" }
+ni-spectro = { path = "../../../shared/crates/ni-spectro" }
+# Worker to message thread and back: wait-free SPSC rings for the streams
+# (commands, columns, history, problems). Its one default feature, `std`, adds
+# std::error and io::Read/Write impls; the rings are the same without it.
+rtrb = { workspace = true }
+# The latest reading of each channel, worker to message thread: a state, not
+# a stream, so only the newest matters.
+triple_buffer = { workspace = true }
+
+[dev-dependencies]
+# Seeded noise for the synthetic signals, reproducible run to run.
+fastrand = { workspace = true }
+# The no-allocation guard tests/no_alloc.rs installs.
+assert_no_alloc = { workspace = true, features = ["warn_debug", "warn_release"] }

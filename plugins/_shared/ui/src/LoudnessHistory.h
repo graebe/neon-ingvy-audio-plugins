@@ -2,7 +2,8 @@
 // Copyright (C) 2026 Torben Gräber
 
 /*
- * The loudness history, or its distribution: the picture of the programme.
+ * The loudness history, or its distribution: the picture of the programme --
+ * NI Loudness Meter's graph, and NI Sound Analysis's for the selected channel.
  *
  * HISTORY. Time runs left to right, the newest hop at the right edge once
  * the span is full. Short-term loudness is the line (ink, 1.5px); momentary
@@ -30,39 +31,38 @@
  */
 #pragma once
 
-#include "Model.h"
-#include "Scale.h"
+#include "LoudnessScale.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <array>
 #include <vector>
 
-namespace ni::loudness_meter
+namespace ni::ui
 {
 
-class Graph final : public juce::Component
+class LoudnessHistory final : public juce::Component
 {
 public:
     struct State
     {
-        const std::vector<Hop>* hops = nullptr;
+        const std::vector<loudness::Hop>* hops = nullptr;
         /* The measurement the hops belong to: a new one starts over. */
         std::uint32_t epoch = 0;
-        ruler::Range range;
+        loudness::Range range;
         double target = -23.0;
         double tolerance = 0.5;
         double ceiling = -1.0;
-        double maxShortTerm = none;
-        double integrated = none;
-        double rangeLow = none, rangeHigh = none;
+        double maxShortTerm = loudness::none;
+        double integrated = loudness::none;
+        double rangeLow = loudness::none, rangeHigh = loudness::none;
         /* Seconds shown; 0 is the whole measurement. */
         int span = 60;
         bool distribution = false;
         bool relative = false;
     };
 
-    Graph();
+    LoudnessHistory();
 
     void setState (const State&);
     void paint (juce::Graphics&) override;
@@ -77,7 +77,7 @@ private:
     void paintDistribution (juce::Graphics&, juce::Rectangle<float> plot) const;
     float yOf (double lufs, juce::Rectangle<float> plot) const;
     /* The loudest of hops [a, b), from the pyramid. */
-    Hop loudest (size_t a, size_t b) const;
+    loudness::Hop loudest (size_t a, size_t b) const;
 
     State state;
     int asked = 0;
@@ -87,13 +87,13 @@ private:
     size_t followed = 0;
     bool following = false;
     /* levels[l][i] is the loudest of hops [i 2^(l+1), (i+1) 2^(l+1)). */
-    std::vector<std::vector<Hop>> levels;
+    std::vector<std::vector<loudness::Hop>> levels;
     /* Half-LU bins from the absolute gate (-70) to +20 LUFS. */
     static constexpr double binLu = 0.5;
     static constexpr int bins = 180;
     std::array<int, bins> shortCounts {}, momentCounts {};
 
-    JUCE_DECLARE_NON_COPYABLE (Graph)
+    JUCE_DECLARE_NON_COPYABLE (LoudnessHistory)
 };
 
-} // namespace ni::loudness_meter
+} // namespace ni::ui

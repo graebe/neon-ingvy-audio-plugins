@@ -26,6 +26,7 @@ GPL-3.0-or-later.
 | [NI Tilt](plugins/tilt/README.md) | VST3 · a Schwung module for the Move | `engines/single-filter` |
 | [NI All Pass](plugins/all-pass/README.md) | VST3 · a Schwung module for the Move | `engines/single-filter` |
 | [NI Loudness Meter](plugins/loudness-meter/README.md) | VST3 | `engines/loudness-meter` |
+| [NI Sound Analysis](apps/sound-analysis/README.md) | a macOS app | `engines/sound-analysis` |
 
 ## How it is put together
 
@@ -239,6 +240,7 @@ Each product's manual lives with it, and this site renders those same files:
 | [NI Tilt](plugins/tilt/README.md) | one tilt filter, NI Filter Designer's own — [in Live](plugins/tilt/docs/live.md), [on the Move](plugins/tilt/docs/schwung.md) |
 | [NI All Pass](plugins/all-pass/README.md) | one all-pass filter, NI Filter Designer's own — [in Live](plugins/all-pass/docs/live.md), [on the Move](plugins/all-pass/docs/schwung.md) |
 | [NI Loudness Meter](plugins/loudness-meter/README.md) | LUFS, loudness range and true peak against eighteen delivery targets — [in Live](plugins/loudness-meter/docs/live.md) |
+| [NI Sound Analysis](apps/sound-analysis/README.md) | a standalone app that listens to NI Listen-In buses: spectrograms of every track, compare and clash, the full loudness meter, and the problems it finds — [with Live](apps/sound-analysis/docs/live.md), [the problems](apps/sound-analysis/docs/problems.md) |
 
 What changed in each release, per product, is in [CHANGELOG.md](CHANGELOG.md).
 

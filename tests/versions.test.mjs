@@ -147,6 +147,14 @@ const PRODUCTS = {
     crates: ['sc-core', 'sc-capi', 'sc-move'].map(
       (c) => `engines/side-chain/crates/${c}/Cargo.toml`),
   },
+  /* A standalone application (apps/, docs/adr/0009), not a plugin: its build
+   * reads its version from versions.json as a plugin's does
+   * (ni_juce_version), so what is checked is that it asks for its own. */
+  'sound-analysis': {
+    app: { cmake: 'apps/sound-analysis/CMakeLists.txt', name: 'NI Sound Analysis' },
+    crates: ['sa-core', 'sa-capi'].map(
+      (c) => `engines/sound-analysis/crates/${c}/Cargo.toml`),
+  },
 };
 
 /*
@@ -284,8 +292,8 @@ for (const [product, where] of Object.entries(PRODUCTS)) {
   const want = VERSIONS[product];
 
   test(`${product}: it is either a bundle or a crate, and says which`, () => {
-    assert.ok(where.juce || where.crates,
-      `${product} names neither a plugin build nor any crates, so ` +
+    assert.ok(where.juce || where.app || where.crates,
+      `${product} names neither a plugin build, an application nor any crates, so ` +
       `nothing about its version is actually checked`);
   });
 
@@ -320,6 +328,19 @@ for (const [product, where] of Object.entries(PRODUCTS)) {
       const info = readFileSync(join(res, 'Resources', 'moduleinfo.json'), 'utf8');
       assert.match(info, new RegExp(`"Version":\\s*"${spellings(want).numeric.replaceAll('.', '\\.')}"`),
         'moduleinfo.json Version');
+    });
+  }
+
+  if (where.app) {
+    test(`${product}: its application build asks for its own version`, () => {
+      const cmake = read(where.app.cmake);
+      const call = /ni_juce_version\(\s*(\S+)/.exec(cmake)?.[1];
+      assert.equal(call, product,
+        `${where.app.cmake}: ni_juce_version's first argument is the versions.json key`);
+      assert.match(cmake, /\bVERSION\s+\$\{version_numbers\}/, `${where.app.cmake}: VERSION`);
+      assert.match(cmake, /\bBUILD_VERSION\s+\$\{version_build\}/, `${where.app.cmake}: BUILD_VERSION`);
+      assert.equal(/\bPRODUCT_NAME\s+"([^"]*)"/.exec(cmake)?.[1], where.app.name, `${where.app.cmake}: PRODUCT_NAME`);
+      assert.match(where.app.name, /^NI /, `${where.app.name}: an application is "NI <Name>"`);
     });
   }
 

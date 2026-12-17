@@ -1,0 +1,66 @@
+---
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Torben Gräber
+
+/*
+ * One page per application (apps/<app>): its manual, then its docs in the
+ * order of their sections -- using it with Live, then what each problem
+ * means. Each comes from its own file in the repository.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const apps = await getCollection('apps');
+  return apps.map((app) => ({ params: { slug: app.id }, props: { app } }));
+}
+
+const { app } = Astro.props;
+const { Content } = await render(app);
+
+const order = ['live', 'problems'];
+const docs = (await getCollection('appDocs'))
+  .filter((d) => d.id.startsWith(`${app.id}/`))
+  .sort((a, b) => order.indexOf(a.data.section) - order.indexOf(b.data.section));
+const sections = await Promise.all(docs.map(async (d) => ({ doc: d, Doc: (await render(d)).Content })));
+---
+<Base title={app.data.title} description={app.data.tagline}>
+  <article>
+    <p class="eyebrow">Application</p>
+    <div class="prose"><Content /></div>
+
+    <table class="facts">
+      <tbody>
+        <tr><th scope="row">Runs on</th><td>{app.data.platforms.join(' · ')}</td></tr>
+        <tr><th scope="row">Engine</th><td><code>{app.data.engine}</code></td></tr>
+        <tr><th scope="row">Crates</th><td>{app.data.crates.map((c) => <code>{c}</code>)}</td></tr>
+        {app.data.tests.length > 0 && (
+          <tr><th scope="row">Tests</th><td>{app.data.tests.map((t) => <code>{t}</code>)}</td></tr>
+        )}
+      </tbody>
+    </table>
+
+    {sections.map(({ doc, Doc }) => (
+      <section id={doc.data.section}>
+        <h2>{doc.data.title}</h2>
+        <div class="prose"><Doc /></div>
+      </section>
+    ))}
+  </article>
+</Base>
+
+<style>
+  .eyebrow { display: block; margin-bottom: var(--s3); }
+  section {
+    margin-top: var(--s8);
+    padding-top: var(--s6);
+    border-top: var(--hair) solid var(--line-100);
+  }
+  section h2 { margin-bottom: var(--s4); }
+  .facts { margin-top: var(--s6); max-width: var(--doc-measure); }
+  .facts th { width: 8rem; white-space: nowrap; }
+  .facts td { color: var(--ink-muted); }
+  .facts code { margin-right: var(--s2); }
+  article > .prose :global(h1) { margin-bottom: var(--s4); }
+  section .prose :global(h1) { font-size: var(--doc-h2); }
+</style>

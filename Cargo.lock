@@ -775,6 +775,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "sa-capi"
+version = "2026.12.17+1"
+dependencies = [
+ "bus-core",
+ "cbindgen",
+ "ni-loudness",
+ "sa-core",
+]
+
+[[package]]
+name = "sa-core"
+version = "2026.12.17+1"
+dependencies = [
+ "assert_no_alloc",
+ "bus-core",
+ "fastrand",
+ "ni-loudness",
+ "ni-spectro",
+ "rtrb",
+ "triple_buffer",
+]
+
+[[package]]
 name = "sc-capi"
 version = "2026.10.10+2"
 dependencies = [

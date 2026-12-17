@@ -11,8 +11,8 @@
  *               their maxima, the loudness range, true and sample peak, PLR,
  *               PSR and the measured time; under them the target's verdict
  *               and what a streaming service would do
- *   (312, 72)   the Graph: the history or the distribution
- *   (888, 72)   the Bars: M and S, and a true peak per channel
+ *   (312, 72)   the kit's LoudnessHistory: the history or the distribution
+ *   (888, 72)   the kit's LoudnessBars: M and S, and a true peak per channel
  *   (24, 528)   how measuring follows the host: While playing, Reset on play,
  *               and Dual mono for a mono track; Span and Zoom at the right,
  *               then whether it is measuring
@@ -25,12 +25,12 @@
  */
 #pragma once
 
-#include "Bars.h"
 #include "Button.h"
 #include "FrameClock.h"
-#include "Graph.h"
 #include "Hint.h"
 #include "Info.h"
+#include "LoudnessBars.h"
+#include "LoudnessHistory.h"
 #include "Model.h"
 #include "ParamBinding.h"
 #include "Select.h"
@@ -63,8 +63,8 @@ public:
     void resized() override;
 
     /* The parts, for the tests. */
-    Graph& graph() noexcept { return plot; }
-    Bars& bars() noexcept { return levels; }
+    ni::ui::LoudnessHistory& graph() noexcept { return plot; }
+    ni::ui::LoudnessBars& bars() noexcept { return levels; }
     ni::ui::Select& targetSelect() noexcept { return targetBox; }
     ni::ui::Button& resetButton() noexcept { return resetBtn; }
 
@@ -96,8 +96,8 @@ private:
     ni::ui::Toggle whilePlaying { "While playing" };
     ni::ui::Toggle resetOnPlayToggle { "Reset on play" };
     ni::ui::Toggle dualMono { "Dual mono" };
-    Graph plot;
-    Bars levels;
+    ni::ui::LoudnessHistory plot;
+    ni::ui::LoudnessBars levels;
     ni::ui::Hint bar;
 
     Reading shown;

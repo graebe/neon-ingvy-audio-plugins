@@ -192,7 +192,7 @@ void Editor::tick()
     const auto& t = target();
     const auto range = ruler::of (choiceOf (Param::scale), t.loudness);
 
-    Graph::State g;
+    ni::ui::LoudnessHistory::State g;
     g.hops = &model.history();
     g.epoch = shown.epoch;
     g.range = range;
@@ -208,7 +208,7 @@ void Editor::tick()
     g.relative = choiceOf (Param::unit) == 1;
     plot.setState (g);
 
-    Bars::State b;
+    ni::ui::LoudnessBars::State b;
     b.range = range;
     b.target = t.loudness;
     b.tolerance = t.tolerance;

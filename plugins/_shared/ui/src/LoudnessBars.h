@@ -19,31 +19,32 @@
  */
 #pragma once
 
-#include "Model.h"
-#include "Scale.h"
+#include "LoudnessScale.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace ni::loudness_meter
+#include <array>
+
+namespace ni::ui
 {
 
-class Bars final : public juce::Component
+class LoudnessBars final : public juce::Component
 {
 public:
     struct State
     {
-        ruler::Range range;
+        loudness::Range range;
         double target = -23.0;
         double tolerance = 0.5;
         double ceiling = -1.0;
-        double momentary = none, shortTerm = none;
-        double momentaryMax = none, shortTermMax = none;
+        double momentary = loudness::none, shortTerm = loudness::none;
+        double momentaryMax = loudness::none, shortTermMax = loudness::none;
         int channels = 2;
         juce::StringArray names;
-        std::array<double, maxChannels> peak {}, peakMax {};
+        std::array<double, loudness::maxChannels> peak {}, peakMax {};
     };
 
-    Bars();
+    LoudnessBars();
 
     void setState (const State&);
     void paint (juce::Graphics&) override;
@@ -51,7 +52,7 @@ public:
 private:
     State state;
 
-    JUCE_DECLARE_NON_COPYABLE (Bars)
+    JUCE_DECLARE_NON_COPYABLE (LoudnessBars)
 };
 
-} // namespace ni::loudness_meter
+} // namespace ni::ui

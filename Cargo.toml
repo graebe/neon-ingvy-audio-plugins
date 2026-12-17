@@ -69,6 +69,12 @@ members = [
     # below). Live-only: the Move has no screen to read a loudness history on
     # (plugins/loudness-meter/README.md).
     "engines/loudness-meter/crates/lm-capi",  # the C ABI -> the plugin
+    # NI Sound Analysis: a standalone app, not a plugin (docs/adr/0009). One
+    # core over the house transport and the shared measurement and analyzer,
+    # one wrapper. Its JUCE shell is apps/sound-analysis; no Move target --
+    # it listens to Live's buses from outside the host.
+    "engines/sound-analysis/crates/sa-core",  # the worker, the analysis, the detectors
+    "engines/sound-analysis/crates/sa-capi",  # the C ABI -> the app
     # NI Filter Designer: one core, two wrappers, the Side-Chain's shape.
     "engines/filter-designer/crates/fd-core",  # the DSP
     "engines/filter-designer/crates/fd-capi",  # the C ABI -> the plugin
@@ -201,3 +207,22 @@ strip = true
 
 [profile.dev]
 panic = "abort"
+
+# NI SOUND ANALYSIS LISTENS IN REAL TIME, and so do its end-to-end tests: a
+# worker thread reads live buses while the test publishes into them. Built at
+# opt-level 0 the measurement and the FFT run many times slower than they
+# ship, and on a loaded machine (ctest -j) the worker falls behind real time
+# -- the bus laps it and the frames it loses are, correctly, reported as
+# dropouts. Those tests would then be measuring the test machine. The DSP the
+# worker runs is therefore optimised in the dev profile too; everything else
+# stays debuggable.
+[profile.dev.package.sa-core]
+opt-level = 2
+[profile.dev.package.ni-loudness]
+opt-level = 2
+[profile.dev.package.ni-spectro]
+opt-level = 2
+[profile.dev.package.realfft]
+opt-level = 2
+[profile.dev.package.rustfft]
+opt-level = 2

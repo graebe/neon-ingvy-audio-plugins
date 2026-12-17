@@ -8,6 +8,9 @@ import { url } from '../lib/paths.js';
 const plugins = (await getCollection('plugins')).sort(
   (a, b) => a.data.order - b.data.order,
 );
+const apps = (await getCollection('apps')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
 const here = Astro.url.pathname;
 const on = (p) => here.startsWith(url(p)) ? 'page' : undefined;
 ---
@@ -17,6 +20,9 @@ const on = (p) => here.startsWith(url(p)) ? 'page' : undefined;
     <nav aria-label="Sections">
       {plugins.map((p) => (
         <a href={url(`plugins/${p.id}/`)} aria-current={on(`plugins/${p.id}/`)}>{p.data.title}</a>
+      ))}
+      {apps.map((a) => (
+        <a href={url(`apps/${a.id}/`)} aria-current={on(`apps/${a.id}/`)}>{a.data.title}</a>
       ))}
       <a href={url('changelog/')} aria-current={on('changelog/')}>What's new</a>
       <a href={url('music-core/')} aria-current={on('music-core/')}>music-core</a>

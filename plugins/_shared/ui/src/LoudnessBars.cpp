@@ -2,17 +2,20 @@
 // Copyright (C) 2026 Torben Gräber
 
 /*
- * The level bars. Bars.h has the rules.
+ * The level bars. LoudnessBars.h has the rules.
  */
-#include "Bars.h"
+#include "LoudnessBars.h"
 
 #include "UvTokens.h"
 #include "UvType.h"
 
 #include <cmath>
 
-namespace ni::loudness_meter
+namespace ni::ui
 {
+
+using loudness::maxChannels;
+namespace ruler = loudness;
 
 namespace
 {
@@ -21,12 +24,12 @@ constexpr float labelH = 16.0f;
 constexpr float gap = 6.0f;
 } // namespace
 
-Bars::Bars()
+LoudnessBars::LoudnessBars()
 {
     setInterceptsMouseClicks (false, false);
 }
 
-void Bars::setState (const State& s)
+void LoudnessBars::setState (const State& s)
 {
     /* Repainted only when a bar would move: at rest, never. */
     auto same = [] (double x, double y) { return juce::exactlyEqual (x, y) || (std::isnan (x) && std::isnan (y)); };
@@ -43,7 +46,7 @@ void Bars::setState (const State& s)
         repaint();
 }
 
-void Bars::paint (juce::Graphics& g)
+void LoudnessBars::paint (juce::Graphics& g)
 {
     const auto bounds = getLocalBounds().toFloat();
     const auto font = uv::type::font (uv::tok::type::hint);
@@ -131,4 +134,4 @@ void Bars::paint (juce::Graphics& g)
     }
 }
 
-} // namespace ni::loudness_meter
+} // namespace ni::ui

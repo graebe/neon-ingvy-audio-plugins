@@ -544,6 +544,29 @@ add_test(NAME lm_core COMMAND lm_core_tests)
 
 ni_cargo_test(lm_core_rs lm-capi)
 
+# ------------------------------------------------------------ NI Sound Analysis
+
+# THE ENGINE'S OWN CLAIMS, which are cargo's: every detector against
+# synthetic signals with known answers, the event lifecycle, the engine end to
+# end over real buses in-process (a sender that quits and returns, a new
+# sample rate, lost frames), the C ABI with its worker thread, and the
+# worker's steady state under the allocation guard. The C ABI from C, against
+# the header cbindgen writes (sa-capi/build.rs) and the real archive.
+add_executable(sa_core_tests ${CMAKE_SOURCE_DIR}/engines/sound-analysis/tests/test_core.c)
+target_link_libraries(sa_core_tests PRIVATE sa_engine)
+if (NOT WIN32)
+    target_link_libraries(sa_core_tests PRIVATE m)
+endif()
+add_test(NAME sa_core COMMAND sa_core_tests)
+
+ni_cargo_test(sa_core_rs sa-core sa-capi)
+
+# Both claim buses: each on a namespace of its own (see EACH CARGO SUITE ON
+# BUSES OF ITS OWN, below).
+foreach(t sa_core sa_core_rs)
+    set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT "NIA_BUS_NS=${CMAKE_BINARY_DIR}/${t}")
+endforeach()
+
 # The handoff's seam, holding a real bus writer the way NI Listen-In does.
 # The shell_handoff_* symbols ride in libbus_capi.a, so that is what it links.
 add_executable(shell_handoff shell_handoff.c)
@@ -893,6 +916,15 @@ endif()
 # this list is exhaustive: every test here in a tier and a product, every
 # program in the product whose tests run it. tests/ui, tests/cpp and
 # tests/<product> place their own.
+# NI SOUND ANALYSIS, the application (apps/sound-analysis): the built app
+# over the real engine, its window hidden, pumped for a second -- it scans,
+# draws and exits 0 -- and the same over its demo model. In a bus namespace
+# of this build's own, so it never reads a Live session's buses.
+add_test(NAME sound_analysis_smoke COMMAND NISoundAnalysis --smoke)
+add_test(NAME sound_analysis_smoke_demo COMMAND NISoundAnalysis --smoke --demo)
+set_tests_properties(sound_analysis_smoke sound_analysis_smoke_demo PROPERTIES
+    ENVIRONMENT "NIA_BUS_NS=${CMAKE_BINARY_DIR}/sound_analysis_smoke")
+
 ni_test_tiers(
     PRODUCT shared
         PROGRAMS juce_host nist_fixtures ni_alloc_guard abus_roundtrip abus_ipc abus_tap
@@ -956,6 +988,9 @@ ni_test_tiers(
         PROGRAMS vz_core_tests vz_render_ab
         QUICK vz_core_rs vz_core_time_only vz_move_rs vz_core
         FULL vz_render_ab:render
+    PRODUCT sound-analysis
+        PROGRAMS NISoundAnalysis sa_core_tests
+        QUICK sa_core_rs sa_core sound_analysis_smoke sound_analysis_smoke_demo
     PRODUCT filter-designer
         PROGRAMS fd_core_tests fd_render_ab
         QUICK fd_core_rs fd_move_rs fd_core

@@ -1,0 +1,29 @@
+[package]
+name = "sa-capi"
+version = "2026.12.17+1"
+edition = "2021"
+authors = ["Torben Gräber"]
+license = "GPL-3.0-or-later"
+description = "The sa_* C ABI over the NI Sound Analysis engine"
+publish.workspace = true
+
+[lib]
+name = "sa_capi"
+# staticlib for the app to link; rlib so its own tests reach this surface
+# without a second copy of the Rust runtime.
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+# The engine: the worker, the channels, the detectors.
+sa-core = { path = "../sa-core" }
+# The targets' table, read by index from C.
+ni-loudness = { path = "../../../shared/crates/ni-loudness" }
+
+[build-dependencies]
+# The header, written from the Rust it declares (build.rs, through
+# engines/shared/cbindgen/capi_header.rs).
+cbindgen = { workspace = true }
+
+[dev-dependencies]
+# The tests claim real buses and publish into them, as NI Listen-In does.
+bus-core = { path = "../../../audio-bus/crates/bus-core" }

@@ -13,6 +13,7 @@
 #pragma once
 
 #include "EditorModel.h"
+#include "LoudnessScale.h"
 
 #include <array>
 #include <cstdint>
@@ -37,8 +38,12 @@ enum Param : int
     paramCount
 };
 
-constexpr double none = -std::numeric_limits<double>::infinity();
-constexpr int maxChannels = 16;
+/* The kit's loudness vocabulary (LoudnessScale.h): the absent reading, the
+ * channel count a meter shows and the history's hop. */
+using ni::ui::loudness::none;
+using ni::ui::loudness::maxChannels;
+using ni::ui::loudness::Hop;
+namespace ruler = ni::ui::loudness;
 
 /* What the engine last published. */
 struct Reading
@@ -58,14 +63,6 @@ struct Reading
     std::uint32_t dropped = 0;
     /* Samples that were not numbers, read as silence. */
     std::uint32_t invalid = 0;
-};
-
-/* One 100 ms hop of the history. Floats: a day of it is ten megabytes. */
-struct Hop
-{
-    float momentary = (float) none;
-    float shortTerm = (float) none;
-    float truePeak = (float) none;
 };
 
 /* A delivery target, as lm_target_info describes it. */

@@ -68,6 +68,40 @@ const pluginDocs = defineCollection({
   }),
 });
 
+/*
+ * The applications (apps/, docs/adr/0009): standalone programs beside the
+ * plugins, read from their own directories for the same reason -- one text,
+ * on GitHub and here. A manual, and its docs/ in the order of `section`.
+ */
+const apps = defineCollection({
+  loader: glob({
+    base: '../apps',
+    pattern: '*/README.md',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: z.object({
+    title: z.string(),
+    tagline: z.string(),
+    order: z.number().default(99),
+    platforms: z.array(z.enum(['macOS'])).min(1),
+    engine: z.string(),
+    crates: z.array(z.string()),
+    tests: z.array(z.string()).default([]),
+  }),
+});
+
+const appDocs = defineCollection({
+  loader: glob({
+    base: '../apps',
+    pattern: '*/docs/*.md',
+    generateId: ({ entry }) => entry.replace('/docs/', '/').replace(/\.md$/, ''),
+  }),
+  schema: z.object({
+    section: z.enum(['live', 'problems']),
+    title: z.string(),
+  }),
+});
+
 const tech = defineCollection({
   loader: glob({ base: '../docs/tech', pattern: '*.md' }),
   schema: z.object({
@@ -101,4 +135,4 @@ const changelog = defineCollection({
   schema: z.object({}),
 });
 
-export const collections = { plugins, pluginDocs, tech, musicCore, changelog };
+export const collections = { plugins, pluginDocs, apps, appDocs, tech, musicCore, changelog };

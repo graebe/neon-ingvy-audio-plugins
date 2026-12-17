@@ -118,6 +118,12 @@ spans.
 | Silence | a live bus below −70 dBFS for 2 s |
 | Dropout | a signal above −40 dBFS that falls to digital zero for 5 ms or more, or frames the bus reports dropped |
 
+Severity says how sure the rule can be that something is wrong, not how
+loud it is. **Critical**: clipping, a true peak above 0 dBTP, correlation
+below −0.7. **Warning**: a true-peak over, loudness off target, phase below
+−0.3, mono compatibility, DC offset, dropouts. **Info**: masking, low-end
+excess, resonance and silence, which are often what the mix intends.
+
 The session clock is seconds since analysis started. The bus timeline stamps
 (ABI v3) could place events on Live's own timeline while its transport runs;
 that is a later step, and the event struct leaves room for it.
@@ -162,11 +168,17 @@ typedef struct {
   uint32_t id, kind, severity, slot, other_slot;  /* other_slot 0 = none */
   double start_s, end_s; float freq_lo_hz, freq_hi_hz, value; bool open;
 } SaProblem;
+/* kind: SaProblemKind_TruePeakOver 0, _Clipping, _LoudnessAbove,
+   _LoudnessBelow, _Masking, _LowEndExcess, _Resonance, _Phase,
+   _MonoCompatibility, _DcOffset, _Silence, _Dropout 11 (the table's order);
+   severity: SaSeverity_Info 0, _Warning 1, _Critical 2 */
 uint32_t sa_take_problems(sa_engine_t *, SaProblem *out, uint32_t max);
-const char *sa_problem_kind_name(uint32_t kind);
+const char *sa_problem_kind_name(uint32_t kind);   /* "" if unknown */
 
 uint32_t sa_target_count(void);
-uint32_t sa_target_name(uint32_t i, char *out, uint32_t cap);
+uint32_t sa_target_name(uint32_t i, char *out, uint32_t cap); /* full length */
+typedef struct { double loudness, tolerance, true_peak, max_short_term; /* -inf = none */ } SaTarget;
+bool     sa_target_info(uint32_t i, SaTarget *out);
 void     sa_set_target(sa_engine_t *, uint32_t i);
 void     sa_set_true_peak_ceiling(sa_engine_t *, double dbtp);
 void     sa_reset(sa_engine_t *);           /* meters, history, problems */
@@ -174,7 +186,10 @@ double   sa_now_s(const sa_engine_t *);
 ```
 
 Every `sa_take_*` is the message thread's and drains a ring; every `sa_set_*`
-posts a command. A problem is delivered when it opens, while it grows (same
+posts a command. `sa_set_compare` takes channel indices and remembers the
+pair by slot, so a later watch list that keeps both keeps the comparison.
+`SaTarget`, `sa_target_info` and the two enums were added while the engine
+was built (additive; engines/sound-analysis/README.md has the details). A problem is delivered when it opens, while it grows (same
 `id`, at most twice a second) and when it closes.
 
 ### The window

@@ -69,6 +69,7 @@ ni_add_rust_engine(vz_engine CRATE vz-capi LIB vz_capi)
 ni_add_rust_engine(fd_engine CRATE fd-capi LIB fd_capi)
 ni_add_rust_engine(sf_engine CRATE sf-capi LIB sf_capi)
 ni_add_rust_engine(lm_engine CRATE lm-capi LIB lm_capi)
+ni_add_rust_engine(sa_engine CRATE sa-capi LIB sa_capi)
 # The shell plumbing (command queue, snapshot, handoff) belongs to no product:
 # its C ABI rides inside every product's archive, so it is headers here,
 # written by the bus engine's cargo run (bus-capi carries the handoff).
@@ -128,6 +129,17 @@ add_subdirectory(plugins/_shared/ui/gallery ${CMAKE_BINARY_DIR}/gallery)
 foreach(product IN LISTS NI_PRODUCTS)
     add_subdirectory(plugins/${product})
 endforeach()
+
+# THE APPLICATIONS (apps/<app>, docs/adr/0009): standalone programs rather
+# than bundles, each a product with its own version key, manual and tests.
+# They join NI_PRODUCTS only here, after the plugin loops above, so the test
+# tiers know them as products (PRODUCT <app>) while nothing looks for a
+# plugins/<app>.
+set(NI_APPS sound-analysis)
+foreach(app IN LISTS NI_APPS)
+    add_subdirectory(apps/${app})
+endforeach()
+list(APPEND NI_PRODUCTS ${NI_APPS})
 
 enable_testing()
 add_subdirectory(tests)

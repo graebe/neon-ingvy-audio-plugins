@@ -2,9 +2,9 @@
 // Copyright (C) 2026 Torben Gräber
 
 /*
- * The loudness history and distribution. Graph.h has the rules.
+ * The loudness history and distribution. LoudnessHistory.h has the rules.
  */
-#include "Graph.h"
+#include "LoudnessHistory.h"
 
 #include "UvTokens.h"
 #include "UvType.h"
@@ -12,8 +12,12 @@
 #include <algorithm>
 #include <cmath>
 
-namespace ni::loudness_meter
+namespace ni::ui
 {
+
+using loudness::Hop;
+using loudness::none;
+namespace ruler = loudness;
 
 namespace
 {
@@ -35,7 +39,7 @@ Hop louder (const Hop& a, const Hop& b)
 
 const Hop silent { (float) none, (float) none, (float) none };
 
-bool sameState (const Graph::State& a, const Graph::State& b)
+bool sameState (const LoudnessHistory::State& a, const LoudnessHistory::State& b)
 {
     auto same = [] (double x, double y) { return juce::exactlyEqual (x, y) || (std::isnan (x) && std::isnan (y)); };
     return a.hops == b.hops && a.epoch == b.epoch && same (a.range.low, b.range.low) && same (a.range.high, b.range.high)
@@ -46,13 +50,13 @@ bool sameState (const Graph::State& a, const Graph::State& b)
 }
 } // namespace
 
-Graph::Graph()
+LoudnessHistory::LoudnessHistory()
 {
     setOpaque (true);
     setInterceptsMouseClicks (false, false);
 }
 
-void Graph::setState (const State& s)
+void LoudnessHistory::setState (const State& s)
 {
     const size_t before = followed;
     const std::uint32_t epochBefore = followedEpoch;
@@ -68,7 +72,7 @@ void Graph::setState (const State& s)
 
 /* Take what the history has grown by: up the pyramid, and into the
  * distribution. A new measurement, or a history that shrank, starts over. */
-void Graph::follow()
+void LoudnessHistory::follow()
 {
     if (state.hops == nullptr)
         return;
@@ -114,7 +118,7 @@ void Graph::follow()
     followed = hops.size();
 }
 
-Hop Graph::loudest (size_t a, size_t b) const
+Hop LoudnessHistory::loudest (size_t a, size_t b) const
 {
     const auto& hops = *state.hops;
     Hop m = silent;
@@ -144,13 +148,13 @@ Hop Graph::loudest (size_t a, size_t b) const
     return m;
 }
 
-float Graph::yOf (double lufs, juce::Rectangle<float> plot) const
+float LoudnessHistory::yOf (double lufs, juce::Rectangle<float> plot) const
 {
     const double f = juce::jlimit (0.0, 1.0, state.range.fraction (lufs));
     return plot.getBottom() - (float) f * plot.getHeight();
 }
 
-void Graph::paint (juce::Graphics& g)
+void LoudnessHistory::paint (juce::Graphics& g)
 {
     const auto bounds = getLocalBounds().toFloat();
     g.fillAll (c::bg200);
@@ -165,7 +169,7 @@ void Graph::paint (juce::Graphics& g)
         paintHistory (g, plot);
 }
 
-void Graph::paintGrid (juce::Graphics& g, juce::Rectangle<float> plot) const
+void LoudnessHistory::paintGrid (juce::Graphics& g, juce::Rectangle<float> plot) const
 {
     const auto& r = state.range;
     const auto font = uv::type::font (uv::tok::type::hint);
@@ -204,7 +208,7 @@ void Graph::paintGrid (juce::Graphics& g, juce::Rectangle<float> plot) const
     }
 }
 
-void Graph::paintHistory (juce::Graphics& g, juce::Rectangle<float> plot) const
+void LoudnessHistory::paintHistory (juce::Graphics& g, juce::Rectangle<float> plot) const
 {
     if (state.hops == nullptr)
         return;
@@ -265,7 +269,7 @@ void Graph::paintHistory (juce::Graphics& g, juce::Rectangle<float> plot) const
     }
 }
 
-void Graph::paintDistribution (juce::Graphics& g, juce::Rectangle<float> plot) const
+void LoudnessHistory::paintDistribution (juce::Graphics& g, juce::Rectangle<float> plot) const
 {
     if (state.hops == nullptr)
         return;
@@ -299,4 +303,4 @@ void Graph::paintDistribution (juce::Graphics& g, juce::Rectangle<float> plot) c
         }
 }
 
-} // namespace ni::loudness_meter
+} // namespace ni::ui
